@@ -1,0 +1,263 @@
+//------------------Sonic CD Dimension Warp Script----------------//
+//--------Scripted by Makasina555--------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.Timer2
+#alias Object.Value2	:	Object.Timer3
+#alias Object.Value3	:	Object.X
+#alias Object.Value4	:	Object.Y
+#alias Object.Value5	:	Object.RingSave
+
+// Player Aliases
+#alias Player.Value0		:	Player.Rings
+
+#alias 19	:	SFX_G_SPECIALWARP
+// Player
+#alias 0	:	PLAYER_SONIC
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+#alias Object[-2].DrawOrder	:	PlayerObject.DrawOrder
+#alias Player.Value4		:	Player.InvincibleTimer
+
+// Global SFX
+#alias 29	:	SFX_G_WARP_L
+#alias 33	:	SFX_G_WARP_D
+
+	
+sub ObjectMain
+
+		if Object.Frame == 6
+			Object.RingSave = Player.Rings
+		end if
+		if Object.Frame >= 7
+			ResetObjectEntity(0, TypeName[Blank Object], 0, 0, 0)
+			Player.Rings = Object.RingSave
+		end if
+		if Object.Frame >= 7
+			Warp.Destination=0
+			Player.ControlMode = -1
+			Screen.CameraEnabled = false
+			Player.XVelocity = 0
+			Player.YVelocity = 0
+			Player.Visible = false
+		//	Player.Speed = 0
+			Object.XPos = Object.X
+			Object.YPos = Object.Y
+				
+			if Object.State == 1 //Start
+				Object.Timer++
+				if Object.Timer == 5
+					Object.Timer = 0
+					if Object.Frame < 11
+						Object.Frame++
+					else
+						Object.State = 2
+						Object.Timer = 0
+						PlaySfx(SFX_G_SPECIALWARP, false)
+					end if
+				end if
+			end if
+		else
+			Object.XPos = Player.XPos
+			Object.YPos = Player.YPos
+			Object.X = Object.XPos
+			Object.Y = Object.YPos
+			
+		end if
+		
+		if Object.Frame > 0
+			if Player.InvincibleTimer	< 0x1
+				Player.InvincibleTimer	= 0x1
+			end if
+		end if
+		
+		if Object.Frame == 1
+			PlaySfx(SFX_G_WARP_D, false)
+		end if
+		
+		switch Object.Timer3
+			case 12
+				CreateTempObject(TypeName[Dimension Particle], 3, Player.XPos, Player.YPos)
+				break
+			case 24
+				CreateTempObject(TypeName[Dimension Particle], 4, Player.XPos, Player.YPos)
+				break
+			case 36
+				CreateTempObject(TypeName[Dimension Particle], 5, Player.XPos, Player.YPos)
+				break
+			case 48
+				CreateTempObject(TypeName[Dimension Particle], 6, Player.XPos, Player.YPos) //
+				PlaySfx(SFX_G_WARP_L, false)
+				CreateTempObject(TypeName[Dimension Particle], 3, Player.XPos, Player.YPos)
+				break
+			case 60
+				CreateTempObject(TypeName[Dimension Particle], 4, Player.XPos, Player.YPos)
+				break
+			case 72
+				CreateTempObject(TypeName[Dimension Particle], 5, Player.XPos, Player.YPos)
+				break
+			case 48
+				CreateTempObject(TypeName[Dimension Particle], 6, Player.XPos, Player.YPos) //
+				PlaySfx(SFX_G_WARP_L, false)
+				CreateTempObject(TypeName[Dimension Particle], 3, Player.XPos, Player.YPos)
+				break
+			case 60
+				CreateTempObject(TypeName[Dimension Particle], 4, Player.XPos, Player.YPos)
+				break
+			case 72
+				CreateTempObject(TypeName[Dimension Particle], 5, Player.XPos, Player.YPos)
+				break
+			case 84
+				CreateTempObject(TypeName[Dimension Particle], 6, Player.XPos, Player.YPos) //
+				PlaySfx(SFX_G_WARP_L, false)
+				CreateTempObject(TypeName[Dimension Particle], 3, Player.XPos, Player.YPos)
+				break
+			case 96
+				CreateTempObject(TypeName[Dimension Particle], 4, Player.XPos, Player.YPos)
+				break
+			case 108
+				CreateTempObject(TypeName[Dimension Particle], 5, Player.XPos, Player.YPos)
+				break
+			case 120
+				CreateTempObject(TypeName[Dimension Particle], 6, Player.XPos, Player.YPos) //
+				PlaySfx(SFX_G_WARP_L, false)
+				CreateTempObject(TypeName[Dimension Particle], 3, Player.XPos, Player.YPos)
+				break
+			case 132
+				CreateTempObject(TypeName[Dimension Particle], 4, Player.XPos, Player.YPos)
+				break
+			case 144
+				CreateTempObject(TypeName[Dimension Particle], 5, Player.XPos, Player.YPos)
+				break
+		end switch
+		
+		if Object.State == 2
+			Music.Volume -= 2
+			if Object.Timer == 1024
+				BonusStage.NextZone = Stage.ListPos
+				Stage.ActiveList = BONUS_STAGE
+				Stage.ListPos = 0
+				LoadStage()
+			else
+				Object.Timer += 8
+			end if
+			SetScreenFade(224, 255, 224, Object.Timer)
+		end if
+		
+		if Object.State == 1 //Start
+			Object.Timer2++
+			Object.DrawOrder = 4
+			if Player.Speed > 0x40000
+				Object.Direction = FACING_RIGHT
+				Object.Timer3++
+				if Object.Timer3 >= 120
+					Object.Timer++
+					if Object.Timer == 5
+						Object.Timer = 0
+						if Object.Frame < 7
+							Object.Frame++
+						end if
+					end if
+				end if
+			else
+				if Player.Speed < -0x40000
+					Object.Direction = FACING_LEFT
+					Object.Timer3++
+					if Object.Timer3 >= 120
+						Object.Timer++
+						if Object.Timer == 5
+							Object.Timer = 0
+							if Object.Frame < 7
+								Object.Frame++
+							end if
+						end if
+					end if
+						
+				else
+					if Object.Frame < 7
+						Object.Frame = 0	
+						Object.Timer = 0
+						Object.Timer3 = 0
+					end if
+					Object.Value5++
+					if Object.Value5 >= 16
+						Object.Value5 = 0
+						Rand(TempValue0, 16)
+						Rand(TempValue1, 16)
+						Rand(TempValue5, 16)
+						Rand(TempValue6, 16)
+						FlipSign(TempValue5)
+						FlipSign(TempValue6)
+						Rand(TempValue4, 3)
+						TempValue0 += TempValue5
+						TempValue1 += TempValue6
+						TempValue0 *= 65500
+						TempValue1 *= 65500
+						TempValue2 = Player.XPos
+						TempValue3 = Player.YPos
+						TempValue2 += TempValue0
+						TempValue3 += TempValue1
+						CreateTempObject(TypeName[Dimension Particle], TempValue4, TempValue2, TempValue3)
+					end if
+				end if
+			end if
+		end if
+		
+	if Object.Timer2 >=900 // Time is up!
+		Object.State = 0
+		Object.Timer2 = 0
+	end if
+end sub
+
+sub ObjectDraw
+	if Object.State == 1
+		ATan2(Object.Rotation, Player.XVelocity, Player.YVelocity)	
+		Object.Rotation <<= 1	
+		if Object.Direction == FACING_LEFT
+			Object.Rotation -= 256
+		end if
+		DrawSpriteFX(Object.Frame, FX_ROTATE, Object.XPos, Object.YPos)
+	end if
+	
+end sub
+
+
+sub ObjectStartup
+	Object[29].Type = TypeName[Dimension Warp]
+	Object[29].Priority = PRIORITY_ACTIVE
+	
+	LoadSpriteSheet("Global/DimensionTravel.gif")
+	
+	SpriteFrame(0, 0, 0, 0, 1, 1)			// #0 - Warp 0
+	SpriteFrame(8, -12, 16, 24, 1, 1)		// #1 - Warp 1
+	SpriteFrame(16, -16, 16, 32, 18, 1)		// #2 - Warp 2
+	SpriteFrame(8, -17, 24, 34, 35, 1)		// #3 - Warp 3
+	SpriteFrame(0, -18, 32, 36, 60, 1)		// #4 - Warp 4
+	SpriteFrame(-8, -20, 40, 40, 93, 1)		// #5 - Warp 5
+	SpriteFrame(-16, -22, 48, 44, 134, 1)	// #6 - Warp 6
+	SpriteFrame(-24, -22, 56, 44, 183, 1)	// #7 - Warp 7
+	
+	SpriteFrame(-24, -20, 56, 40, 199, 215)	// #8 - Warp 8
+	SpriteFrame(-24, -20, 56, 40, 142, 215)	// #9 - Warp 9
+	SpriteFrame(-24, -20, 56, 40, 85, 215)	// #10 - Warp 10
+	SpriteFrame(0, 0, 0, 0, 1, 1)			// #11 - Warp 0
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Items2.gif")
+	SpriteFrame(-16, -8, 32, 16, 1, 1)		// #0 - Smoke Puff Frame 0
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

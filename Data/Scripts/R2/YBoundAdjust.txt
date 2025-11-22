@@ -1,0 +1,82 @@
+//---------------Sonic CD Y Bound Adjust Script----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// ========================
+// Aliases
+// ========================
+
+
+// ========================
+// Events
+// ========================
+
+sub ObjectMain
+	if object.propertyValue == 0
+		// Only check if the player's within a 64 pixel range of the object, in terms of X
+		TempValue0 = Player[0].XPos
+		TempValue0 -= Object.XPos
+		if TempValue0 < 0
+			TempValue2 = 0
+			TempValue2 -= 1
+			TempValue0 *= TempValue2
+		end if
+		if TempValue0 < 0x200000
+			Stage.newYBoundary2 = Object.iYPos
+		end if
+	else
+		if object.propertyValue == 1
+			if Player[0].YPos < Object.YPos
+				if Player[0].YPos > Object[+1].YPos
+					stage.newYBoundary2 = Object.iYPos
+				end if
+			end if
+		else
+		// Check if the player's between this object and the next, in terms of X
+			if Player[0].XPos > Object.XPos
+				if Player[0].XPos < Object[+1].XPos
+					stage.newYBoundary2 = Object.iYPos
+				end if
+			end if
+		end if
+	end if
+end sub
+
+sub ObjectStartup
+	ArrayPos0 = 32
+	while ArrayPos0 < 1056
+		// Set the initial camera bounds based on where the player spawned
+		// (This object comes after Lamp Posts in the object order, which is why this can be done already)
+		if object[arrayPos0].propertyValue == 0
+			if Warp.XPos==0
+				object[arrayPos0].priority = 3
+				TempValue0 = player[0].xpos
+				TempValue0 -= object[arrayPos0].xpos
+				if TempValue0 < 0
+					TempValue2 = 0
+					TempValue2 -= 1
+					TempValue0 *= TempValue2
+				end if
+				if TempValue0 < 0x200000
+					stage.YBoundary2 = object[arrayPos0].iYPos
+				end if
+			end if
+		else
+			Object[arrayPos0].Priority = 3
+			arrayPos1 = arrayPos0
+			arrayPos1++
+			if Player[0].XPos > Object.XPos
+				if Player[0].XPos < Object[+1].XPos
+					stage.newYBoundary2 = Object.iYPos
+				end if
+			end if
+		end if
+		ArrayPos0++
+	loop
+end sub
+
+
+// ========================
+// Editor Events
+// ========================
+

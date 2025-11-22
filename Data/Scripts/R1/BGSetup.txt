@@ -1,0 +1,162 @@
+//-------------Sonic CD Palette Animation Script--------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.Value //Lmaoooo
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+
+
+sub ObjectMain
+	switch Stage.ListPos
+		case 0
+			if Player.TimeStop > 0
+				HParallax[2].ScrollSpeed = 0
+				HParallax[3].ScrollSpeed = 0
+				HParallax[4].ScrollSpeed = 0
+				HParallax[5].ScrollSpeed = 0
+				HParallax[6].ScrollSpeed = 0
+				HParallax[7].ScrollSpeed = 0
+				HParallax[8].ScrollSpeed = 0
+				HParallax[9].ScrollSpeed = 0
+				HParallax[10].ScrollSpeed = 0
+				HParallax[11].ScrollSpeed = 0
+				HParallax[12].ScrollSpeed = 0
+			//	HParallax[13].ScrollSpeed = 0
+			else // :skeleton:
+				HParallax[12].ScrollSpeed = 59359,375
+				HParallax[11].ScrollSpeed = 56289,0625 //
+				HParallax[10].ScrollSpeed = 53218,75
+				HParallax[9].ScrollSpeed = 49125
+				HParallax[8].ScrollSpeed = 45031,25
+				HParallax[7].ScrollSpeed = 40937,5
+				HParallax[6].ScrollSpeed = 36843,75
+				HParallax[5].ScrollSpeed = 32750 //
+				HParallax[4].ScrollSpeed = 24562,5 //
+				HParallax[3].ScrollSpeed = 16375
+				HParallax[2].ScrollSpeed = 8187,5
+			end if
+			break
+		case 1
+		case 7
+			if Player.TimeStop > 0
+				HParallax[2].ScrollSpeed = 0
+				HParallax[3].ScrollSpeed = 0
+				HParallax[4].ScrollSpeed = 0
+				HParallax[5].ScrollSpeed = 0
+				HParallax[6].ScrollSpeed = 0
+				HParallax[7].ScrollSpeed = 0
+				HParallax[8].ScrollSpeed = 0
+				HParallax[9].ScrollSpeed = 0
+				HParallax[10].ScrollSpeed = 0
+				HParallax[11].ScrollSpeed = 0
+				HParallax[12].ScrollSpeed = 0
+			//	HParallax[13].ScrollSpeed = 0
+			else // :skeleton:
+				HParallax[12].ScrollSpeed = 59359,375
+				HParallax[11].ScrollSpeed = 56289,0625 //
+				HParallax[10].ScrollSpeed = 53218,75
+				HParallax[9].ScrollSpeed = 49125
+				HParallax[8].ScrollSpeed = 45031,25
+				HParallax[7].ScrollSpeed = 40937,5
+				HParallax[6].ScrollSpeed = 36843,75
+				HParallax[5].ScrollSpeed = 32750 //
+				HParallax[4].ScrollSpeed = 24562,5 //
+				HParallax[3].ScrollSpeed = 16375
+				HParallax[2].ScrollSpeed = 8187,5
+			end if
+			break
+		case 2
+		case 8
+		case 12
+			if Player.TimeStop > 0
+				HParallax[2].ScrollSpeed = 0
+				HParallax[3].ScrollSpeed = 0
+				HParallax[4].ScrollSpeed = 0
+				HParallax[5].ScrollSpeed = 0
+				HParallax[6].ScrollSpeed = 0
+				HParallax[7].ScrollSpeed = 0
+				HParallax[8].ScrollSpeed = 0
+				HParallax[9].ScrollSpeed = 0
+				HParallax[10].ScrollSpeed = 0
+				HParallax[11].ScrollSpeed = 0
+				HParallax[12].ScrollSpeed = 0
+			//	HParallax[13].ScrollSpeed = 0
+			else // :skeleton:
+				HParallax[6].ScrollSpeed = 36843,75
+				HParallax[5].ScrollSpeed = 32750 //
+				HParallax[4].ScrollSpeed = 24562,5 //
+				HParallax[3].ScrollSpeed = 16375
+			end if
+			break
+		case 3
+		case 9
+		case 13
+			if Player.TimeStop > 0
+				HParallax[2].ScrollSpeed = 0
+				HParallax[3].ScrollSpeed = 0
+				HParallax[4].ScrollSpeed = 0
+				HParallax[5].ScrollSpeed = 0
+				HParallax[6].ScrollSpeed = 0
+				HParallax[7].ScrollSpeed = 0
+				HParallax[8].ScrollSpeed = 0
+				HParallax[9].ScrollSpeed = 0
+				HParallax[10].ScrollSpeed = 0
+				HParallax[11].ScrollSpeed = 0
+				HParallax[12].ScrollSpeed = 0
+			//	HParallax[13].ScrollSpeed = 0
+			else // :skeleton:
+				HParallax[12].ScrollSpeed =  36843,75
+				HParallax[11].ScrollSpeed = 32750 //
+				HParallax[10].ScrollSpeed = 24562,5
+				HParallax[9].ScrollSpeed = 16375
+			end if
+			break
+		case 6
+			if Player.TimeStop > 0
+				HParallax[2].ScrollSpeed = 0
+				HParallax[3].ScrollSpeed = 0
+				HParallax[4].ScrollSpeed = 0
+				HParallax[5].ScrollSpeed = 0
+				HParallax[6].ScrollSpeed = 0
+				HParallax[7].ScrollSpeed = 0
+				HParallax[8].ScrollSpeed = 0
+				HParallax[9].ScrollSpeed = 0
+				HParallax[10].ScrollSpeed = 0
+				HParallax[11].ScrollSpeed = 0
+				HParallax[12].ScrollSpeed = 0
+			//	HParallax[13].ScrollSpeed = 0
+			else // :skeleton:
+				HParallax[4].ScrollSpeed = 24562,5 //
+				HParallax[3].ScrollSpeed = 16375
+				HParallax[2].ScrollSpeed = 8187,5
+			end if
+			break
+	end switch
+end sub
+
+
+sub ObjectStartup
+	Object[28].Type 	= TypeName[BGSetup]
+	Object[28].Priority = PRIORITY_ACTIVE
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Display.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 143)		// #0 - "Script" Icon
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

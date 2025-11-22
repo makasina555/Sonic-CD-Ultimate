@@ -1,0 +1,87 @@
+//--------------------Sonic CD SOON Script--------------------//
+//--------Scripted by makasina555--------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+
+
+// States
+#alias 0	:	SOON_SETUP
+#alias 1	:	SOON_FADEIN
+#alias 2	:	SOON_MOVE
+#alias 3	:	SOON_FADEOUT
+#alias 4	:	SOON_END
+
+sub ObjectMain
+	switch Object.State
+		case SOON_SETUP
+			Object.Timer = 384
+			TempValue0 = Screen.XSize
+			TempValue1 = Screen.YSize
+			TempValue1 /= 2
+			TempValue1 -= 112
+			Object.XPos = TempValue0
+			Object.YPos = TempValue1
+			
+			PlayMusic(0)
+			Object.State++
+			break
+			
+		case SOON_FADEIN
+			if Object.Timer >= 8
+				Object.Timer -= 8
+			else
+				Object.State++
+				Object.Timer = 0
+			end if
+			SetScreenFade(0, 0, 0, Object.Timer)
+			break
+			
+		case SOON_MOVE
+				TempValue0 = Screen.XSize
+				FlipSign(TempValue0)
+				TempValue0 -= 780
+			if TempValue0 < Object.XPos
+				Object.XPos -= 1
+			else
+				Object.State++
+	LoadPalette("Soon.act", 0, 144, 0, 16)
+			end if
+			break
+		
+		case SOON_FADEOUT
+			Music.Volume -= 2
+			Object.Timer += 8
+			SetScreenFade(0, 0, 0, Object.Timer)
+			if Object.Timer == 384
+				Object.State = SOON_END
+				Object.Timer = 0
+			end if
+			break	
+			
+		case SOON_END
+			Stage.ActiveList = 0
+			Stage.ListPos = 1
+			LoadStage()
+			break	
+	end switch
+end sub
+
+
+
+sub ObjectDraw
+	DrawSpriteScreenXY(0, Object.XPos, Object.YPos)
+end sub
+
+
+sub ObjectStartup
+	if Options.Soundtrack == 0
+		SetMusicTrack("JP/Invincibility.ogg", 0, 0)
+	else
+		SetMusicTrack("US/Invincibility.ogg", 0, 0)
+	end if
+	LoadPalette("Soon.act", 0, 128, 0, 16)
+	LoadSpriteSheet("Global/ComingSoon.gif")
+	SpriteFrame(0, 0, 780, 224, 56, 0) - Coming Soon
+	
+end sub

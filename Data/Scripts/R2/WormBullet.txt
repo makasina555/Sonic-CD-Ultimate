@@ -1,0 +1,59 @@
+//-----------------Sonic CD BULLET Gun Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.Timer1
+#alias Object.Value2	:	Object.YVelocity
+#alias Object.Value3	:	Object.XVelocity
+
+
+sub ObjectMain
+	if Object.OutOfBounds == true
+		Object.Type = TypeName[Blank Object]
+	end if
+	
+	if Player.TimeStop < 1
+	switch Object.PropertyValue
+		case 0
+			Object.XVelocity = -0x25000
+			Object.XPos += Object.XVelocity
+			break
+		case 1
+			Object.XVelocity = 0x25000
+			Object.XPos += Object.XVelocity
+			break
+	end switch
+	end if
+end sub
+
+sub ObjectPlayerInteraction
+	PlayerObjectCollision(C_TOUCH, -4, -4, 4, 4)
+	if CheckResult == true
+		CallFunction(Player_Hit)
+	end if
+end sub
+
+sub ObjectDraw
+	if Player.TimeStop < 1
+	Object.Timer1++
+	end if
+	if Object.Timer1 == 8
+		Object.Timer1 = 0
+	end if
+	if Object.Timer1 <= 4
+		Object.Frame = 0
+	else
+		if Object.Timer1 <= 8
+			Object.Frame = 1
+		end if
+	end if
+	DrawSprite(Object.Frame)
+end sub
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-4, -4, 8, 8, 133, 109)
+	SpriteFrame(-4, -4, 8, 8, 133, 117)
+end sub

@@ -1,0 +1,72 @@
+//----------------Sonic CD Ring Sparkle Script----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+// Value1 is skipped over
+#alias Object.Value2	:	Object.MissionTypeEX
+
+// Ring Reset Aliases
+#alias Object.Value0	:	Object.TimeCheckpoint
+
+// Priority Aliases
+#alias 1	:	PRIORITY_ACTIVE
+
+// Priority Aliases
+#alias 10	:	RULE_RESPAWN_RINGS
+
+
+sub ObjectMain
+	
+	Object.Timer++
+	if Object.Timer == 8
+		
+		Object.Timer = 0
+		Object.Frame++
+		
+		// There are only 4 Ring Sparkle frames, unload once attempting to progress from the final one
+		if Object.Frame == 3
+			Object.Type = TypeName[Blank Object]
+			Object.Frame = 0
+
+#platform: Use_Origins
+			if game.playMode == BOOT_PLAYMODE_MISSION
+				// Set during "M079 - Ring Challenge 100"
+				if game.missionFunctionNo == RULE_RESPAWN_RINGS
+					
+					// Turn into the Ring Reset object
+					// -> MissionTypeEX is set in the Ring Reset script
+					Object.Type = Object.MissionTypeEX
+					
+					// Take the current time + 20 and set it to this object's Time Checkpoint
+					Object.TimeCheckpoint  = Stage.Minutes
+					Object.TimeCheckpoint *= 60
+					Object.TimeCheckpoint += Stage.Seconds
+					Object.TimeCheckpoint += 20
+					
+					// While as a Ring Reset object, this object should always be updating before turning back into a Ring object
+					Object.Priority = PRIORITY_ACTIVE
+					
+				end if
+			end if
+#endplatform
+		end if
+	end if
+	
+end sub
+
+
+sub ObjectDraw
+	DrawSprite(Object.Frame)
+end sub
+
+
+sub ObjectStartup
+	
+	LoadSpriteSheet("Global/Rings.gif")
+	
+	SpriteFrame(-16, -16, 32, 32, 35, 67)		// #0 - Ring Frame 1
+	SpriteFrame(-16, -16, 32, 32, 68, 67)		// #1 - Ring Frame 2
+	SpriteFrame(-16, -16, 32, 32, 101, 67)		// #2 - Ring Frame 3
+end sub

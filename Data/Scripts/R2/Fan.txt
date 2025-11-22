@@ -1,0 +1,203 @@
+//---------------Sonic CD Block Script---------------//
+//-------Scripted by makasinaaaa & Christian Whitehead--------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.OFF
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Global SFX
+#alias 22	:	SFX_G_EXPLOSION
+#alias 1	:	GRAVITY_AIR
+
+
+// from 8 onwards it will be considered debris
+
+
+sub ObjectMain
+	switch object.state
+	case 0
+		if Object.propertyValue == 1
+			Object.OFF = 1
+		end if
+		if object[-1].propertyValue == 1 //P 
+			object.priority = 1
+			if Object.propertyValue == 0
+				if Object.OFF == 0
+					Object.OFF = 1
+				end if
+			else
+				if Object.OFF == 1
+					Object.OFF = 0
+				end if
+			end if
+		end if
+		
+		if object[+1].propertyValue == 1 //P 
+			object.priority = 1
+			if Object.propertyValue == 0
+				if Object.OFF == 0
+					Object.OFF = 1
+				end if
+			else
+				if Object.OFF == 1
+					Object.OFF = 0
+				end if
+			end if
+		end if
+		
+		if Object.propertyValue == 0
+			if Object.OFF == 1
+				object.state = 1
+			end if
+		else
+			if Object.OFF == 0
+				object.state = 1
+			end if
+		end if
+		break
+	case 1
+			if Player.TimeStop < 1
+		if object[-1].propertyValue == 0 //NP 
+			TempValue0 = 1
+		end if
+		if object[+1].propertyValue == 0 //NP 
+			TempValue1 = 1
+		end if
+		TempValue2 = TempValue0
+		TempValue2 += TempValue1
+		if TempValue2 == 2
+			object.state = 2
+		end if
+		end if
+		break
+	case 2
+			if Player.TimeStop < 1
+		if object[-1].propertyValue == 1 //P 
+			object.priority = 1
+			if Object.propertyValue == 0
+				if Object.OFF == 1
+					Object.OFF = 0
+				end if
+			else
+				if Object.OFF == 0
+					Object.OFF = 1
+				end if
+			end if
+		end if
+		
+		if object[+1].propertyValue == 1 //P 
+			object.priority = 1
+			if Object.propertyValue == 0
+				if Object.OFF == 1
+					Object.OFF = 0
+				end if
+			else
+				if Object.OFF == 0
+					Object.OFF = 1
+				end if
+			end if
+		end if
+			
+		if Object.propertyValue == 0
+			if Object.OFF == 0
+				object.state = 3
+			end if
+		else
+			if Object.OFF == 1
+				object.state = 3
+			end if
+		end if
+		end if
+		break
+	case 3
+			if Player.TimeStop < 1
+		if object[-1].propertyValue == 0 //NP 
+			TempValue0 = 1
+		end if
+		if object[+1].propertyValue == 0 //NP 
+			TempValue1 = 1
+		end if
+		TempValue2 = TempValue0
+		TempValue2 += TempValue1
+		if TempValue2 == 2
+			object.state = 0
+		end if
+		end if
+		break
+	end switch
+end sub
+
+
+sub ObjectPlayerInteraction
+	
+	TempValue0 = 0
+	if Object.OFF == 0
+		if Object.Frame > 3
+			Object.Frame = 0
+		else
+			if Player.TimeStop < 1
+			Object.Frame++
+			end if
+		end if
+			if Player.TimeStop < 1
+		if Object.Value6 == 1
+			Object.Value5-=16
+			if Object.Value5 <= 0
+				Object.Value6 = 0
+			end if
+		else
+			Object.Value5+=16
+			if Object.Value5 > 80
+				Object.Value6 = 1
+			end if
+		end if
+		//Player.Score = Object.Value5
+		TempValue0 -= Object.Value5
+			TempValue0 -= 400
+			
+			PlayerObjectCollision(C_TOUCH, -64, -380, 64, 0)
+				if CheckResult == true
+				object.priority = 1
+				player.state 			= Player_State_Air
+				player.gravity 			= 1
+				player.tileCollisions 	= true
+				player.speed 			= player.xvelocity
+				player.timer 			= 0
+				player.yvelocity 				= 0
+
+				TempValue0 <<= 16
+				TempValue0 += object.ypos
+				TempValue0 -= player.ypos
+				TempValue0 >>= 6
+				player.ypos += TempValue0
+				
+				end if
+			end if
+		end if
+	end if
+end sub
+
+
+
+sub ObjectDraw
+			if Player.TimeStop < 1
+	if Object.OFF == 1
+		Object.Frame = 0
+	end if
+	end if
+	DrawSprite(Object.Frame)
+end sub
+
+
+sub ObjectStartup
+			object.priority = 1
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-48, -8, 96, 16, 67, 150)			// #0 
+	SpriteFrame(-48, -8, 96, 16, 67, 167)			// #1 
+	SpriteFrame(-48, -8, 96, 16, 67, 184)			// #2 
+	SpriteFrame(-48, -8, 96, 16, 67, 201)			// #3 
+	SpriteFrame(-48, -8, 96, 16, 67, 150)			// #0 
+end sub
+

@@ -1,0 +1,58 @@
+//-----------------Sonic CD Rock Script-----------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+
+//HUD alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Next Period
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+#alias 4	:	TIME_CORRUPTED_PRESENT
+#alias 5 	: 	TIME_FURTHER_PAST
+
+sub ObjectPlayerInteraction
+	PlayerObjectCollision(C_BOX, -14, -15, 14, 16)
+end sub
+
+
+sub ObjectDraw
+	//if HUD.CurrentTimePeriod == TIME_GOOD_FUTURE
+	//	DrawSprite(1)
+	//else
+	//	if HUD.CurrentTimePeriod == TIME_BAD_FUTURE
+	//		DrawSprite(1)
+	//	else
+	//		DrawSprite(0)
+	//	end if
+	//end if
+			DrawSprite(0)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R1/Objects.gif")
+
+	SpriteFrame(-20, -16, 40, 32, 216, 1)	// #0 - Rock
+	SpriteFrame(-20, -16, 40, 32, 68, 218)	// #0 - Rock
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("R1/Objects.gif")
+	SpriteFrame(-20, -16, 40, 32, 216, 1)	// #0 - Rock
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

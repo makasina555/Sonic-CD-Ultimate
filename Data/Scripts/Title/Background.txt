@@ -1,0 +1,139 @@
+//-----------------Sonic CD Background Script-----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0 : Object.LPlanetYOffset
+#alias Object.Value1 : Object.Timer
+
+
+sub ObjectDraw
+	// Draw the solid background color
+	TempValue0   = Screen.CenterX
+	TempValue0 <<= 1
+	//	HParallax[20].ScrollSpeed = -65500 //
+		HParallax[2].ScrollSpeed = -4000
+		HParallax[3].ScrollSpeed = -6000
+		HParallax[4].ScrollSpeed = -8000
+		HParallax[5].ScrollSpeed = -10000
+		HParallax[6].ScrollSpeed = -12000
+		HParallax[7].ScrollSpeed = -14000
+		HParallax[8].ScrollSpeed = -16000
+		HParallax[9].ScrollSpeed = -18000
+		HParallax[10].ScrollSpeed = -20000
+		HParallax[11].ScrollSpeed = -22000
+		HParallax[12].ScrollSpeed = -24000
+		HParallax[13].ScrollSpeed = -26000
+		HParallax[14].ScrollSpeed = -28000
+		HParallax[15].ScrollSpeed = -30000
+		HParallax[16].ScrollSpeed = -32000
+		HParallax[17].ScrollSpeed = -34000
+		HParallax[18].ScrollSpeed = -36000
+		HParallax[19].ScrollSpeed = -38000
+		HParallax[20].ScrollSpeed = -40000
+		HParallax[21].ScrollSpeed = -42000
+		HParallax[22].ScrollSpeed = -44000
+		HParallax[23].ScrollSpeed = -46000
+		HParallax[24].ScrollSpeed = -48000
+		HParallax[25].ScrollSpeed = -50000
+		HParallax[26].ScrollSpeed = -52000
+		HParallax[27].ScrollSpeed = -54000
+		HParallax[28].ScrollSpeed = -56000
+		HParallax[29].ScrollSpeed = -58000
+		HParallax[30].ScrollSpeed = -60000
+		HParallax[31].ScrollSpeed = -62000
+		HParallax[32].ScrollSpeed = -64000
+		HParallax[33].ScrollSpeed = -66000
+		HParallax[34].ScrollSpeed = -68000
+		HParallax[35].ScrollSpeed = -70000
+		HParallax[36].ScrollSpeed = -72000
+		HParallax[37].ScrollSpeed = -74000
+		HParallax[38].ScrollSpeed = -76000
+		HParallax[39].ScrollSpeed = -78000
+		HParallax[40].ScrollSpeed = -80000
+		HParallax[41].ScrollSpeed = -82000
+		HParallax[42].ScrollSpeed = -84000
+		HParallax[43].ScrollSpeed = -86000
+		HParallax[44].ScrollSpeed = -88000
+		HParallax[45].ScrollSpeed = -90000
+		HParallax[46].ScrollSpeed = -92000
+		HParallax[47].ScrollSpeed = -94000
+		HParallax[48].ScrollSpeed = -96000
+		HParallax[49].ScrollSpeed = -98000
+		HParallax[50].ScrollSpeed = -100000
+		HParallax[51].ScrollSpeed = -102000
+		HParallax[52].ScrollSpeed = -104000
+		HParallax[53].ScrollSpeed = -108000
+		HParallax[54].ScrollSpeed = -110000
+		HParallax[55].ScrollSpeed = -112000
+		HParallax[56].ScrollSpeed = -114000
+		HParallax[57].ScrollSpeed = -116000
+		HParallax[58].ScrollSpeed = -118000
+		HParallax[59].ScrollSpeed = -120000
+		HParallax[60].ScrollSpeed = -122000
+		HParallax[61].ScrollSpeed = -124000
+		HParallax[62].ScrollSpeed = -126000
+		HParallax[63].ScrollSpeed = -128000
+		HParallax[64].ScrollSpeed = -130000
+		HParallax[65].ScrollSpeed = -132000
+		HParallax[66].ScrollSpeed = -134000
+		HParallax[67].ScrollSpeed = -136000
+		HParallax[68].ScrollSpeed = -138000
+		HParallax[69].ScrollSpeed = -140000
+		HParallax[70].ScrollSpeed = -142000
+		HParallax[71].ScrollSpeed = -144000
+		HParallax[72].ScrollSpeed = -146000
+		HParallax[73].ScrollSpeed = -148000
+		HParallax[74].ScrollSpeed = -150000
+		
+	
+	Object.DrawOrder = 1
+	// Little Planet Movement
+	Sin(TempValue0, Object.LPlanetYOffset)
+	TempValue0 >>= 7
+	TempValue0  -= 64
+	
+	TempValue2 = Screen.XSize
+	TempValue2 /= 2
+	TempValue2 += 36
+	
+	DrawSpriteScreenXY(2, TempValue2, TempValue0)
+	Object.LPlanetYOffset++
+	Object.LPlanetYOffset &= 511
+	
+			Object.Timer--
+			if Object.Timer < 0
+				Object.Timer = 6
+				RotatePalette(182, 184, 0)
+			end if
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Title/Title.gif")
+	
+	// 16 - Left Mountain Frame
+	SpriteFrame(0, 0, 176, 68, 210, 279)
+	
+	// 17 - Right Mountain
+	SpriteFrame(-124, 0, 124, 68, 387, 270)
+	
+	SpriteFrame(0, 0, 136, 135, 222, 123)	// #1 - Little Planet
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Title/Title.gif")
+	SpriteFrame(0, 0, 120, 104, 257, 146)
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

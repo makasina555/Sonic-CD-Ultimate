@@ -1,0 +1,458 @@
+//-------------------Sonic CD HUD Script----------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0 : Object.TransporterXY
+#alias Object.Value1 : Object.TransporterXY2
+#alias Object.Value2 : Object.FlashTimer1
+#alias Object.Value3 : Object.DrawFunction
+#alias Object.Value4 : Object.FlashTimer
+#alias Object.Value5 : Object.PrevTimePeriod
+#alias Object.Value6 : Object.TimeOver
+
+#alias Object.PropertyValue	: Object.CurrentTimePeriod
+
+// Player Aliases
+#alias Player.Value0 : Player.Rings
+
+#alias 0 : PLAYER_SONIC
+
+// Warp Destination
+#alias 1 : WARPDEST_PAST
+#alias 2 : WARPDEST_FUTURE
+
+// Device Type
+#alias 0 : RETRO_STANDARD
+
+// Function declarations
+#function HUD_DrawStandard
+#function HUD_DrawMobile
+
+
+
+
+
+sub ObjectDraw
+			if Player.TimeStop > 1
+				if Stage.TimeEnabled == true
+					Stage.TimeEnabled = false
+				end if
+			end if
+			
+			if Player.TimeStop == 1
+				if Stage.TimeEnabled == false
+					Stage.TimeEnabled = true
+				end if
+			end if
+			
+		// First, draw the Score/Time/Rings text
+		DrawSpriteScreenXY(10, 17, 17)
+
+		// Start flashing Time at minute 9
+		//if Stage.Minutes == 9
+		//	if Object.FlashTimer > 7
+		//		DrawSpriteScreenXY(11, 17, 33)
+		//	end if
+		//end if
+		
+		// Flash the Rings text if the player doesn't have rings
+		if Player.Rings == 0
+			if Object.FlashTimer > 7
+				DrawSpriteScreenXY(12, 17, 49)
+			end if
+		end if
+		
+			if Player.BlueRing == 1
+				DrawSpriteScreenXY(32, 73, 47)
+			end if
+			
+		
+		// Now, draw all the numbers
+		DrawNumbers(0, 104, 17, Player.Score, 6, 8, false)	// Score
+
+		if Stage.Minutes == 10
+			Stage.TimeEnabled	 = false
+			DrawSpriteScreenXY(35, 56, 33)
+		else
+			// Draw the timer's tick marks
+			DrawSpriteScreenXY(13, 67, 33)
+			DrawNumbers(0, 104, 33, Stage.MilliSeconds, 2, 8, true) // Milliseconds
+			DrawNumbers(0, 80, 33, Stage.Seconds, 2, 8, 1)			// Seconds
+			DrawNumbers(0, 56, 33, Stage.Minutes, 1, 8, 1)			// Minutes
+		end if
+		DrawNumbers(0, 104, 49, Player.Rings, 3, 8, false)	// Rings
+		
+		if Stage.DebugMode == 1 // In Debug Mode, draw the position of the Player
+			// Get the truncated X Position of the Player
+			TempValue0  = Player.XPos
+			TempValue0 >>= 16
+				
+
+			// Set screen XPos for this value
+#platform: Mobile
+			TempValue1  = Screen.XSize
+			TempValue1 /=2
+			TempValue1 -= 24
+#endplatform	
+#platform: Standard
+			TempValue1  = Screen.XSize
+			TempValue1 -= 24
+#endplatform			
+			// Draw the X Position numbers
+			DrawNumbers(0, TempValue1, 17, TempValue0, 5, 8, true)
+			
+			// Get the truncated Y Position of the Player
+			TempValue0   = Player.YPos
+			TempValue0 >>= 16
+			
+			if TempValue0 < 0
+				// YPos is always drawn as positive
+				FlipSign(TempValue0)					
+			end if
+			
+			// Draw the Y Position
+			DrawNumbers(0, TempValue1, 33, TempValue0, 5, 8, true)
+
+			TempValue1 -= 42
+			// Draw the X/Y icons
+			DrawSpriteScreenXY(14, TempValue1, 19)
+			DrawSpriteScreenXY(29, TempValue1, 35)
+		end if
+		
+		// Get the current Time Period, then add it's equivalent sprite id
+		TempValue0  = Object.CurrentTimePeriod
+		if Player.Form > 0
+			TempValue0 += 23
+		else
+			TempValue0 += 17
+		end if
+		
+	// Lives Counter
+	
+#platform: Standard
+		// Now, draw the corresponding life icon for the time period
+		DrawSpriteScreenXY(TempValue0, 16, 208)
+		// Draw the X/times icon
+		DrawSpriteScreenXY(14, 32, 216)
+		
+		// Only draw as many digits as the Lives has
+				
+				
+		if Player.Lives < 10 //1-9
+			DrawNumbers(0, 40, 213, Player.Lives, 1, 8, true)
+			TempValue1 = 52
+			
+		else
+			if Player.Lives < 100 //10-99
+				DrawNumbers(0, 48, 213, Player.Lives, 2, 8, true)
+				TempValue1 = 60
+			else
+				if Player.Lives < 1000 //100-999
+					DrawNumbers(0, 56, 213, Player.Lives, 3, 8, true)
+					TempValue1 = 68
+				else //1000-9999
+						DrawNumbers(0, 62, 213, Player.Lives, 4, 8, true)
+						TempValue1 = 76
+				end if
+			end if
+		end if
+		TempValue5 = 210	
+	switch Warp.Destination
+	// Draw the past sign, flicker it while trying to warp
+	case WARPDEST_PAST
+		if Warp.Timer < 100
+			DrawSpriteScreenXY(15, TempValue1, TempValue5)
+		else
+			TempValue0  = Warp.Timer
+			TempValue0 &= 1
+			if TempValue0 == 0
+				DrawSpriteScreenXY(15, TempValue1, TempValue5)
+			end if
+		end if
+		break
+		
+	case WARPDEST_FUTURE
+	// Draw the future sign, flicker it while trying to warp
+		if Warp.Timer < 100
+			DrawSpriteScreenXY(16, TempValue1, TempValue5)
+		else
+			TempValue0  = Warp.Timer
+			TempValue0 &= 1
+			if TempValue0 == 0
+				DrawSpriteScreenXY(16, TempValue1, TempValue5)
+			end if
+		end if
+		break
+	end switch
+#endplatform	
+
+#platform: Mobile
+	// Get the X Position to draw the life icon at
+	TempValue1  = Screen.XSize
+	TempValue1 -= 48
+	// Get the current Time Period, then add it's equivalent sprite id
+	TempValue0  = Object.CurrentTimePeriod
+	TempValue0 += 17
+	// Now, draw the corresponding life icon for the time period
+	DrawSpriteScreenXY(TempValue0, TempValue1, 8)
+
+	TempValue1 += 16
+	// Draw the X/times icon
+	DrawSpriteScreenXY(14, TempValue1, 16)
+	
+	// Only draw as many digits as the Lives has
+	if Player.Lives < 10
+		TempValue1 += 8
+		DrawNumbers(0, TempValue1, 13, Player.Lives, 1, 8, true)
+	else
+		TempValue1 += 16
+		DrawNumbers(0, TempValue1, 13, Player.Lives, 2, 8, true)
+		TempValue1 -= 8
+	end if	
+	
+		TempValue5 = 8	
+		TempValue1 -= 80
+	switch Warp.Destination
+	// Draw the past sign, flicker it while trying to warp
+	case WARPDEST_PAST
+		if Warp.Timer < 100
+			DrawSpriteScreenXY(15, TempValue1, TempValue5)
+		else
+			TempValue0  = Warp.Timer
+			TempValue0 &= 1
+			if TempValue0 == 0
+				DrawSpriteScreenXY(15, TempValue1, TempValue5)
+			end if
+		end if
+		break
+		
+	case WARPDEST_FUTURE
+	// Draw the future sign, flicker it while trying to warp
+		if Warp.Timer < 100
+			DrawSpriteScreenXY(16, TempValue1, TempValue5)
+		else
+			TempValue0  = Warp.Timer
+			TempValue0 &= 1
+			if TempValue0 == 0
+				DrawSpriteScreenXY(16, TempValue1, TempValue5)
+			end if
+		end if
+		break
+	end switch
+#endplatform	
+
+	
+	if Player.Rings == 0
+		Object.FlashTimer++
+		
+		if Object.FlashTimer == 16
+			Object.FlashTimer = 0
+		end if
+	else
+		if Stage.Minutes == 9
+			Object.FlashTimer++
+			
+			if Object.FlashTimer == 16
+				Object.FlashTimer = 0
+			end if
+		else
+			if Options.AttractMode == true
+				Object.FlashTimer++
+				
+				if Object.FlashTimer == 16
+					Object.FlashTimer = 0
+				end if
+			end if	
+		end if
+	end if
+
+	if SaveRam[499] == 0
+		Object.TimeOver = true
+	end if
+	
+	if Options.AttractMode == true
+		
+	TempValue0 = Screen.XSize
+	TempValue0 /= 2
+	TempValue0 -= 40
+	TempValue1 = Screen.YSize
+	TempValue1 /= 2
+	TempValue1 += 93
+	
+		if Object.FlashTimer > 7
+			DrawSpriteScreenXY(31, TempValue0, TempValue1)
+		else
+			DrawSpriteScreenXY(30, TempValue0, TempValue1)
+		end if
+	end if
+	if Stage.PlayerListPos == 1
+		if Object.CurrentTimePeriod == 1
+		
+			ArrayPos0 = 32
+			while ArrayPos0 < 1056
+				if Object[ArrayPos0].Type == TypeName[Transporter]
+						TempValue1 = Object[ArrayPos0].Xpos
+						TempValue1 /= 65500
+						TempValue2 = Player.Xpos
+						TempValue2 /= 65500
+						TempValue0 = Screen.XSize
+						TempValue0 -= 16
+						Object.TransporterXY = TempValue1
+						Object.TransporterXY *= 65500
+						Player.Rings = TempValue2
+						TempValue3 = TempValue2
+						TempValue4 = TempValue1
+						
+						TempValue5 = Object[ArrayPos0].Ypos
+						TempValue5 /= 65500
+						TempValue6 = Player.Ypos
+						TempValue6 /= 65500
+						TempValue7 = Screen.YSize
+						TempValue7 -= 16
+						 
+						if TempValue2 < TempValue1
+							TempValue4 -= TempValue3
+							if TempValue4 < Screen.XSize
+								Object.TransporterXY = TempValue1
+								Object.TransporterXY *= 65500
+							else
+								if Object.TransporterXY > TempValue0
+									Object.TransporterXY = TempValue0
+								end if
+							end if
+						end if
+						Player.Score = TempValue4
+						if TempValue2 > TempValue1
+							
+						end if
+				end if
+			ArrayPos0++
+			loop
+			Object.FlashTimer1++
+			if Object.FlashTimer1 == 2
+				Object.FlashTimer1 = 0
+					TempValue5 = Player.ScreenYPos
+					if TempValue4 < Screen.XSize
+						DrawSpriteXY(33, Object.TransporterXY, Screen.XSize)
+					else
+						DrawSpriteScreenXY(33, Object.TransporterXY, 0)
+					end if
+			end if
+			if Object.FlashTimer1 == 1
+				DrawSpriteScreenXY(34, 10, 10)
+			end if
+		end if
+	end if
+	// Call the corresponding drawing function for the HUD
+	CallFunction(Object.DrawFunction)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Global/HUD.gif")
+	
+
+	// Has to be this way to ensure steam 2011 cd will still work
+#platform: Use_Standalone
+	#platform: Standard
+		Object[24].DrawFunction = HUD_DrawStandard
+	#endplatform
+#endplatform
+	
+#platform: Use_Standalone
+	#platform: Mobile
+		Object[24].DrawFunction = HUD_DrawMobile
+	#endplatform
+#endplatform
+
+	// 0-9 - Number Digits
+	SpriteFrame(0, 0, 8, 11, 1, 50)
+	SpriteFrame(0, 0, 8, 11, 10, 50)
+	SpriteFrame(0, 0, 8, 11, 19, 50)
+	SpriteFrame(0, 0, 8, 11, 28, 50)
+	SpriteFrame(0, 0, 8, 11, 1, 62)
+	SpriteFrame(0, 0, 8, 11, 10, 62)
+	SpriteFrame(0, 0, 8, 11, 19, 62)
+	SpriteFrame(0, 0, 8, 11, 28, 62)
+	SpriteFrame(0, 0, 8, 11, 1, 74)
+	SpriteFrame(0, 0, 8, 11, 10, 74)
+	
+	// 10 - Score, Time, Rings text
+	SpriteFrame(0, 0, 39, 43, 1, 1)
+	
+	// 11 - Red Time text
+	SpriteFrame(0, 0, 31, 11, 1, 119)
+	
+	// 12 - Red Rings text
+	SpriteFrame(0, 0, 39, 11, 1, 131)
+	
+	// 13 - Tick marks
+	SpriteFrame(0, 0, 29, 4, 1, 45)
+	
+	// 14 - Yellow X (used for debug & lives count)
+	SpriteFrame(0, 0, 8, 8, 1, 98)
+	
+	// 15 -Past Sign
+	SpriteFrame(0, 0, 32, 16, 41, 18)
+	
+	// 16 - Future Sign
+	SpriteFrame(0, 0, 32, 16, 74, 18)
+	
+	// End
+	
+	// Extra Life
+		TempValue0 = Stage.PlayerListPos
+		TempValue1 = 16
+		TempValue1 *= TempValue0
+		TempValue2 = 224
+		TempValue3 = TempValue2
+		TempValue3 -= 16
+		TempValue4 = TempValue2
+		TempValue4 += 16
+		TempValue5 = TempValue2
+		TempValue5 -= 16
+		TempValue6 = TempValue3
+		TempValue6 -= 16
+		TempValue7 = TempValue4
+		TempValue7 -= 16
+		
+			SpriteFrame(0, 0, 16, 16, TempValue2, TempValue1)		// #17 - Present Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue3, TempValue1)		// #18 - Past Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue4, TempValue1)		// #19 - Good Future Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue4, TempValue1)		// #20 - Bad Future Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue2, TempValue1)		// #21 - Present Life Icon
+			TempValue3 = TempValue2
+			TempValue3 -= 64
+			SpriteFrame(0, 0, 16, 16, TempValue3, TempValue1)		// #22 - FPast Life Icon
+		
+			SpriteFrame(0, 0, 16, 16, TempValue5, TempValue1)		// #23 - Super Present Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue6, TempValue1)		// #24 - Super Past Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue7, TempValue1)		// #25 - Super Good Future Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue7, TempValue1)		// #26 - Super Bad Future Life Icon
+			SpriteFrame(0, 0, 16, 16, TempValue5, TempValue1)		// #27 - Super Present Life Icon
+			TempValue6 = TempValue3
+			TempValue6 -= 16
+			SpriteFrame(0, 0, 16, 16, TempValue6, TempValue1)		// #28 - Super FPast Life Icon
+			
+	// 29 - Debug Y
+	SpriteFrame(0, 0, 8, 8, 10, 98)
+	
+	// 30 - Demo Mode
+	SpriteFrame(0, 0, 80, 11, 1, 143)
+	
+	// 31 - Demo Mode Blank
+	SpriteFrame(0, 0, 0, 0, 1, 143)
+	
+	// 32 - Blue Ring 
+	SpriteFrame(0, 0, 14, 14, 92, 2)
+	
+	// 33 - Robot Generator
+	SpriteFrame(0, 0, 16, 16, 157, 1)
+	
+	// 34 - Hologram
+	SpriteFrame(0, 0, 16, 16, 174, 1)
+	
+	// 35 - Too Slow
+	SpriteFrame(0, 0, 64, 11, 1, 155)
+end sub

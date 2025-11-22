@@ -1,0 +1,216 @@
+//---------------Sonic CD Special Ring Script-----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Player.Value0	:	Player.Rings
+
+// Decomp usage only, to check which behaviour of the special ring animation should be used for 2011 data files
+#alias Object.Value7	:	Object.CheckVersion
+
+// States
+#alias 0	:	SPECIALRING_IDLE
+#alias 1	:	SPECIALRING_BLANK
+
+// Game Mode Aliases
+#alias 1	:	MODE_SAVEGAME
+
+// ActFinish Aliases
+#alias Object[30].DrawOrder	:	ActFinish.DrawOrder
+#alias Object[30].Priority	:	ActFinish.Priority
+
+// Player
+#alias 0	:	PLAYER_SONIC
+
+// Control Mode
+#alias -1	:	CONTROLMODE_NONE
+
+// Global SFX
+#alias 18	:	SFX_G_SPECIALRING
+#alias 24	:	SFX_G_FLYING
+#alias 25	:	SFX_G_TIRED
+
+// Decomp Usage alias
+#alias 0	:	UPDATED_VERSION
+#alias 1	:	OLD_VERSION
+
+#alias 2	:	TEXTINFO_ROWCOUNT // Menu Alias
+
+
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Time Period Aliases
+#alias 0 : TIME_PRESENT
+#alias 1 : TIME_PAST
+#alias 2 : TIME_GOOD_FUTURE
+#alias 3 : TIME_BAD_FUTURE
+#alias 4 : TIME_CORRUPTED_PRESENT
+#alias 5 : TIME_FURTHER_PAST
+
+sub ObjectMain
+	if Object.State == SPECIALRING_IDLE
+		if Player.Rings > 49
+			PlayerObjectCollision(C_TOUCH, -16, -16, 16, 16)
+			if CheckResult == true
+				Object[0].Type = TypeName[Blank Object]
+				Object[1].Type = TypeName[Blank Object]
+
+				Player.ControlMode = CONTROLMODE_NONE
+
+				Player.Direction = FACING_RIGHT
+
+				ResetObjectEntity(4, TypeName[Blank Object], 0, 0, 0)
+				if Player.BTPZ == 3
+					Object[30].Type		= TypeName[ActFinish]
+					Object[30].State	= 5
+					ActFinish.Priority	= 1
+				end if
+				Object.DrawOrder = 4
+
+				Object.State = SPECIALRING_BLANK
+
+
+					Object.Frame = 16
+
+				StopSFX(SFX_G_FLYING)
+				StopSFX(SFX_G_TIRED)
+				PlaySfx(SFX_G_SPECIALRING, false)
+				Player.Left  = false
+				Player.Right = false
+				
+#platform: Use_Haptics
+				HapticEffect(40, 0, 0, 0)
+#endplatform
+
+			end if
+		end if
+	end if
+end sub
+
+
+sub ObjectDraw
+	switch Object.State
+	case SPECIALRING_IDLE
+
+		if Player.Rings > 49
+			TempValue0 = Object.Frame
+
+				// Old Steam Animation
+				TempValue0 >>= 3
+				DrawSprite(TempValue0)
+
+
+			Object.Frame++
+			if Object.Frame > 31
+				Object.Frame = 0
+			end if
+		end if
+		break
+
+	case SPECIALRING_BLANK
+		TempValue0   = Object.Frame
+		TempValue0 >>= 2
+
+			// Old Steam vanish animation
+			TempValue0   = Object.Frame
+			TempValue0 >>= 2
+			DrawSpriteFX(TempValue0, FX_FLIP, Object.XPos, Object.YPos)
+
+			Object.Frame++
+			if Object.Frame > 31
+				Object.Direction = FACING_LEFT
+			end if
+			if Object.Frame > 47
+				ResetObjectEntity(Object.EntityNo, TypeName[Blank Object], 0, 0, 0)
+			end if
+		break
+	endswitch
+end sub
+
+
+sub ObjectStartup
+	if Stage.PlayerListPos == PLAYER_SONIC
+		LoadSpriteSheet("Global/Items2.gif")
+	else
+		LoadSpriteSheet("Global/Items2_t.gif")
+	end if
+	
+
+		// Special Ring Frames (Blit)
+		SpriteFrame(-32, -32, 64, 64, 83, 1)	// #0  - Special Ring Frame 0
+		SpriteFrame(-24, -32, 48, 64, 148, 1)	// #1  - Special Ring Frame 1
+		SpriteFrame(-12, -32, 24, 64, 197, 1)	// #2  - Special Ring Frame 2
+		SpriteFrame(-24, -32, 48, 64, 101, 66)	// #3  - Special Ring Frame 3
+		
+		// Vanishing Frames
+		SpriteFrame(0, -32, 32, 64, 222, 1)		// #4  - Ring Vanishing Frame 0
+		SpriteFrame(-16, -32, 48, 64, 150, 66)	// #5  - Ring Vanishing Frame 1
+		SpriteFrame(-24, -32, 56, 64, 199, 66)	// #6  - Ring Vanishing Frame 2
+		SpriteFrame(-32, -32, 64, 64, 191, 131)	// #7  - Ring Vanishing Frame 3
+		SpriteFrame(-24, -32, 56, 64, 199, 66)	// #8  - Ring Vanishing Frame 4
+		SpriteFrame(-16, -32, 48, 64, 150, 66)	// #9  - Ring Vanishing Frame 5
+		SpriteFrame(0, -32, 32, 64, 222, 1)		// #10 - Ring Vanishing Frame 6
+		SpriteFrame(-32, -32, 64, 64, 126, 131)	// #11 - Ring Vanishing Frame 7
+	
+// If all Time Stones are collected, we don't need any Special Stages anymore
+	if HUD.CurrentTimePeriod == TIME_GOOD_FUTURE
+		if SpecialStage.TimeStones >= 0x1FF
+			ArrayPos0 = 32
+			while ArrayPos0 < 1056
+				if Object[ArrayPos0].Type == TypeName[Special Ring]
+					ResetObjectEntity(ArrayPos0, TypeName[Blank Object], 0, 0, 0)
+				end if
+				ArrayPos0++
+			loop
+		end if
+	else
+		if SpecialStage.TimeStones >= 0xFF
+			ArrayPos0 = 32
+			while ArrayPos0 < 1056
+				if Object[ArrayPos0].Type == TypeName[Special Ring]
+					ResetObjectEntity(ArrayPos0, TypeName[Blank Object], 0, 0, 0)
+				end if
+				ArrayPos0++
+			loop
+		end if
+	end if
+	
+	// In Time Attack, we shouldn't enter any Special Stages
+	if Options.GameMode > MODE_SAVEGAME
+		ArrayPos0 = 32
+		while ArrayPos0 < 1056
+			if Object[ArrayPos0].Type == TypeName[Special Ring]
+				ResetObjectEntity(ArrayPos0, TypeName[BlankObject], 0, 0, 0)
+			end if
+			ArrayPos0++
+		loop
+	end if
+	
+	// That 'Lite!' on the banner wasn't joking, better remove all Special Rings!
+	if Engine.TrialMode == true
+		ArrayPos0 = 32
+		while ArrayPos0 < 1056
+			if Object[ArrayPos0].Type == TypeName[Special Ring]
+				ResetObjectEntity(ArrayPos0, TypeName[BlankObject], 0, 0, 0)
+			end if
+			ArrayPos0++
+		loop
+	end if
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Items2.gif")
+	SpriteFrame(-32, -32, 64, 64, 83, 1)	// #0  - Special Ring Frame 0
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

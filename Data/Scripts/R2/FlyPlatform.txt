@@ -1,0 +1,40 @@
+//-----------------Sonic CD BULLET Gun Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value2			:	Object.XOffset
+
+
+// Collision
+#alias 1	:	PLAYER_COL_FLOOR
+#alias 4	:	PLAYER_COL_ROOF
+
+// Gravity
+#alias 0	:	GRAVITY_GROUND
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+
+#alias 1	:	SFX_S_SHOT
+sub ObjectMain
+end sub
+
+sub ObjectPlayerInteraction
+	ObjectTileGrip(CSIDE_LWALL, 16, 0, 0)
+	if CheckResult == true
+		Player.Score = 88
+	end if
+end sub
+
+sub ObjectDraw
+	//DrawSprite(0)
+end sub
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-32, -16, 64, 32, 1, 1)
+end sub

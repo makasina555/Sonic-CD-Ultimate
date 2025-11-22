@@ -1,0 +1,49 @@
+//------------------Sonic CD Flipper Script-------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+#alias object.value0 : object.timer
+
+#alias 0 : BLOCK_ROTATE_IDLE
+#alias 1 : BLOCK_ROTATE_ACTIVATED
+
+#alias Player.Value11		:	Player.RotateBlockTimer
+
+sub ObjectMain
+	if object.state == BLOCK_ROTATE_ACTIVATED
+		object.frame = object.timer
+		object.frame >>= 3
+		object.timer++
+		if object.timer == 32
+			object.timer = 0
+			object.state = BLOCK_ROTATE_IDLE
+			object.frame = 0
+		end if
+	end if
+
+						Object[1].Value0++
+		CallFunction(SpecialSetup_PlayerBlockCol)
+		if checkResult != false
+			if Player.RotateBlockTimer == 0
+				Player.RotateBlockTimer = 30
+				object.state = BLOCK_ROTATE_ACTIVATED
+				Object[1].Value0 ^= 1
+				//PlaySfx(SfxName[Rotate Block], false)
+			end if
+		end if
+	CallFunction(SpecialSetup_PlayerBlockCol)
+end sub
+
+
+sub ObjectDraw
+	Callfunction(SpecialSetup_GetBlockPos)
+	DrawSpriteFX(Object.Frame, FX_Rotate, TempValue0, TempValue1)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects2.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 146)		// #1 - 
+
+end sub
+

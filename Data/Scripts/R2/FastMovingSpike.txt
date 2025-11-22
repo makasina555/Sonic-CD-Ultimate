@@ -1,0 +1,12 @@
+//-----------------Sonic CD BULLET Gun Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+
+sub ObjectDraw
+	DrawSprite(0)
+end sub
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-4, -4, 8, 8, 200, 7)
+end sub

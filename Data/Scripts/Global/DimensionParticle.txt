@@ -1,0 +1,76 @@
+//------------------Sonic CD Smoke Puff Script----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+
+// Player
+#alias 0	:	PLAYER_SONIC
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+
+
+
+sub ObjectMain
+	if	Object.PropertyValue < 3
+		Object.DrawOrder = 4
+		Object.YPos += 0x5000
+		ObjectTileCollision(CSIDE_FLOOR, 0, 4, 0)
+		if CheckResult == true
+			Object.Type = TypeName[Blank Object]
+		end if
+	end if
+end sub
+
+sub ObjectDraw
+	Object.Frame = Object.PropertyValue
+			
+	if	Object.PropertyValue >= 3
+		Object.DrawOrder = 4
+
+		if Object.State == 0
+			Object.Alpha = 255
+			Object.State++
+		end if
+		
+	Object.InkEffect = 2
+		if Object.State == 1
+			Object.Timer++
+			if Object.Timer >= 60
+				Object.Alpha -= 8
+			end if
+			if Object.Alpha <= 64
+				Object.Type = TypeName[Blank Object]
+				Object.Timer = 0
+			else
+				DrawSpriteFX(Object.Frame, FX_INK, Object.XPos, Object.YPos)
+			end if
+		end if
+	else
+				DrawSpriteFX(Object.Frame, FX_INK, Object.XPos, Object.YPos)
+	end if
+	
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Global/DimensionTravel.gif")
+
+	SpriteFrame(-4, -4, 8, 8, 1, 238)		// #0 - Y Star 1
+	SpriteFrame(-4, -4, 8, 8, 10, 238)		// #1 - Y Star 2
+	SpriteFrame(-4, -4, 8, 8, 19, 238)		// #2 - Y Star 3
+	
+	
+	SpriteFrame(-16, -16, 32, 32, 85, 182)		// #3 - Y Stars 1
+	SpriteFrame(-16, -16, 32, 32, 118, 182)		// #4 - Y Stars 2
+	SpriteFrame(-16, -16, 32, 32, 151, 182)		// #5 - Y Stars 3
+	
+	SpriteFrame(-12, -16, 24, 24, 184, 182)		// #6 - Y Lightning
+	
+	
+	//UNUSED
+	SpriteFrame(-4, -4, 8, 8, 1, 247)		// #0 - B Star 1
+	SpriteFrame(-4, -4, 8, 8, 10, 247)		// #0 - B Star 1
+	SpriteFrame(-4, -4, 8, 8, 19, 247)		// #0 - B Star 1

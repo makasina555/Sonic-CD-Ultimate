@@ -1,0 +1,60 @@
+//-------------------Sonic CD Sonic Script--------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1    : Object.Fade
+
+// States
+#alias 0	:	SONIC_SETUP
+#alias 1	:	SONIC_TURNING
+
+// Control Mode
+#alias 0	:	CONTROLMODE_NORMAL
+
+// Players
+#alias 0	:	PLAYER_SONIC
+
+
+sub ObjectDraw
+	if Object.Value1 == 0
+	Playmusic(0)
+	Object.Value1 =1
+	end if
+			DrawRect(0, 0, Screen.XSize, Screen.YSize, 0, 0, 0, 255)
+	TempValue0 = Screen.XSize
+	TempValue0 /= 2
+	TempValue0 += 32
+	TempValue1 = Screen.YSize
+	TempValue1 /= 2
+	TempValue1 += 16
+	DrawSpriteScreenXY(0, TempValue0, TempValue1)
+	
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Eggmen.gif")
+		SetMusicTrack("Eggmen.ogg", 0, false)
+	
+	SpriteFrame(-160, -128, 256, 256, 0, 0)		// #0 - Sonic Turning Frame 0
+	
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Title/Title.gif")
+	SpriteFrame(-47, -96, 104, 120, 1, 1)
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

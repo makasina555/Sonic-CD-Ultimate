@@ -1,0 +1,248 @@
+//---------------Sonic CD Special Setup Script----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// ControlMode Aliases
+#alias -1 : CONTROLMODE_NONE
+
+#alias Player.Value10		:	Player.StageRotation
+#alias Object.Value3		:	Object.ZoomDepth
+
+#function SpecialSetup_GetBlockPos1
+#function SpecialSetup_GetBlockPos2
+#function SpecialSetup_PlayerBlockCol
+
+function SpecialSetup_GetBlockPos1
+	// This code is kinda hard to read, so here's what it'd look like in a more C-like syntax
+	// sx = (object.xpos - Player.xpos) >> 8
+	// sy = (object.ypos - Player.ypos) >> 8
+	// x = ((Sin(Player.StageRotation) * sx + Cos(Player.StageRotation) * sy) >> 1) + Player.xpos
+	// y = ((Cos(Player.StageRotation) * sy - Sin(Player.StageRotation) * sx) >> 1) + Player.ypos
+    
+    if KeyDown.ButtonC == true
+        Player.StageRotation++
+    end if
+    if KeyDown.ButtonB == true
+        Player.StageRotation--
+    end if
+    if Player.StageRotation > 512
+        Player.StageRotation = 0
+    end if
+    if Player.StageRotation < 0
+        Player.StageRotation = 512
+    end if
+    if Object.Value7 == 0
+        Player.StageRotation = 512
+        Object.Scale = 512
+        Object.ZoomDepth = 512
+        Object.Value7 =1
+    end if
+    
+    if Player.Value1 >= 999999999 //80 - 64! - 56 - 48 - 32
+        Player.Value1 = 0
+        Player.StageRotation++
+    else
+        Player.Value1++
+    end if
+        
+    if KeyDown.Start == true
+        if KeyDown.Up == true
+           Object.Scale++
+            Object.ZoomDepth++
+        end if
+        if KeyDown.Down == true
+           Object.Scale--
+           Object.ZoomDepth--
+        end if
+        end if
+    end if
+    
+    if Object.Scale > 2048
+        Object.Scale = 2048
+        Object.ZoomDepth = 2048
+    end if
+    if Object.Scale < 0
+        Object.Scale = 0
+        Object.ZoomDepth = 0
+    end if
+   // Object.Scale /= Object.ZoomDepth
+    Player.score = Object.Scale
+
+	TempValue2 = object.xpos
+	TempValue2 -= player.xpos
+	TempValue2 >>= 8
+	TempValue3 = object.ypos
+	TempValue3 -= player.ypos
+	TempValue3 >>= 8
+
+	Sin(TempValue4, Player.StageRotation)
+	TempValue4 *= TempValue3
+	Cos(TempValue5, Player.StageRotation)
+	TempValue5 *= TempValue2
+    TempValue4 >>=  9
+    TempValue5 >>=  9
+    TempValue4 *=  Object.ZoomDepth
+    TempValue5 *=  Object.ZoomDepth
+	TempValue0 = TempValue4
+	TempValue0 += TempValue5
+	TempValue0 >>= 1
+	TempValue0 += player.xpos
+
+	Cos(TempValue4, Player.StageRotation)
+	TempValue4 *= TempValue3
+	Sin(TempValue5, Player.StageRotation)
+	TempValue5 *= TempValue2
+    TempValue4 >>=  9
+    TempValue5 >>=  9
+    TempValue4 *=  Object.ZoomDepth
+    TempValue5 *=  Object.ZoomDepth
+	TempValue1 = TempValue4
+	TempValue1 -= TempValue5
+	TempValue1 >>= 1
+	TempValue1 += player.ypos
+	
+	object.rotation = 512
+	object.rotation -= Player.StageRotation
+end function
+
+function SpecialSetup_GetBlockPos2
+	// This code is kinda hard to read, so here's what it'd look like in a more C-like syntax
+	// sx = (object.xpos - Player.xpos) >> 8
+	// sy = (object.ypos - Player.ypos) >> 8
+	// x = ((Sin(Player.StageRotation) * sx + Cos(Player.StageRotation) * sy) >> 1) + Player.xpos
+	// y = ((Cos(Player.StageRotation) * sy - Sin(Player.StageRotation) * sx) >> 1) + Player.ypos
+    
+    if KeyDown.ButtonC == true
+        Player.StageRotation++
+    end if
+    if KeyDown.ButtonB == true
+        Player.StageRotation--
+    end if
+    if Player.StageRotation > 512
+        Player.StageRotation = 0
+    end if
+    if Player.StageRotation < 0
+    //    Player.StageRotation = 512
+    end if
+    if Object.Value7 == 0
+    //    Player.StageRotation = 512
+        Object.Scale = 512
+        Object.ZoomDepth = 512
+        Object.Value7 =1
+    end if
+
+	TempValue2 = object.xpos
+	TempValue2 -= player.xpos
+	TempValue2 >>= 8
+	TempValue3 = object.ypos
+	TempValue3 -= player.ypos
+	TempValue3 >>= 8
+
+	Sin(TempValue4, Player.StageRotation)
+	TempValue4 *= TempValue3
+	Cos(TempValue5, Player.StageRotation)
+	TempValue5 *= TempValue2
+    TempValue4 >>=  9
+    TempValue5 >>=  9
+    TempValue4 *=  Object.ZoomDepth
+    TempValue5 *=  Object.ZoomDepth
+	TempValue0 = TempValue4
+	TempValue0 += TempValue5
+	TempValue0 >>= 1
+	TempValue0 += player.xpos
+
+	Cos(TempValue4, Player.StageRotation)
+	TempValue4 *= TempValue3
+	Sin(TempValue5, Player.StageRotation)
+	TempValue5 *= TempValue2
+    TempValue4 >>=  9
+    TempValue5 >>=  9
+    TempValue4 *=  Object.ZoomDepth
+    TempValue5 *=  Object.ZoomDepth
+	TempValue1 = TempValue4
+	TempValue1 -= TempValue5
+	TempValue1 >>= 1
+	TempValue1 += player.ypos
+	
+end function
+
+
+function SpecialSetup_PlayerBlockCol
+	PlayerObjectCollision(C_BOX, -16, -16, 16, 16)
+	if checkResult != 0
+		SetBit(Player.Value5, checkResult, true)
+	else
+		PlayerObjectCollision(C_TOUCH, 15, -15, 15, 20)
+		if checkResult == true
+			TempValue0 = Player.ypos
+            TempValue0 *= 1
+            TempValue0 /= 6
+			//	Player.ypos += TempValue0
+                //loop
+           //     Player.YVelocity = 0
+		end if
+	end if
+end function
+
+sub ObjectStartup
+	if Object[0].Value7 == 0
+		switch Object[1].Value0
+		case 0
+			TempValue0 = oscillation
+			TempValue0 &= 1
+			Player.StageRotation -= TempValue0
+			if Player.StageRotation < 0
+				Player.StageRotation += 512
+			end if
+			break
+
+		case 1
+			Player.StageRotation--
+			if Player.StageRotation < 0
+				Player.StageRotation += 512
+			end if
+			break
+		end switch
+	else
+		switch Object[1].Value0
+		case 0
+			TempValue0 = oscillation
+			TempValue0 &= 1
+			Player.StageRotation += TempValue0
+			Player.StageRotation &= 511
+			break
+
+		case 1
+			Player.StageRotation++
+			Player.StageRotation &= 511
+			break
+		end switch
+	end if
+
+	oscillation++
+	oscillation &= 511
+	//SpecialSetup_gemBlockTimer++
+	//SpecialSetup_gemBlockTimer %= 20
+	//SpecialSetup_blockTimer++
+	//SpecialSetup_blockTimer &= 63
+end sub
+	
+sub ObjectStartup
+	Screen.CameraTarget = 0
+	
+	LoadSpriteSheet("Special/Objects.gif")
+	
+		SetMusicTrack("BonusStage.ogg", 0, true)
+	
+	//if Options.Soundtrack == OST_JP
+//		SetMusicTrack("JP/SpecialStage.ogg", 0, true)
+//		SetMusicTrack("JP/ZoneComplete.ogg", 1, false)
+	//else
+	//	SetMusicTrack("US/SpecialStage.ogg", 0, 270972)
+	//	SetMusicTrack("US/ZoneComplete.ogg", 1, false)
+	//end if
+	
+	Stage.PauseEnabled = false
+	Object[23].Type = TypeName[Special Setup]
+	Object[23].Priority = 1
+end sub

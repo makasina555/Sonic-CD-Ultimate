@@ -1,0 +1,190 @@
+//-----------------Sonic CD WORM Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+
+
+// Aliases
+#alias Object.Value0		:	Object.Timer
+#alias Object.Value1		:	Object.Timer2
+#alias Object.Value2		:	Object.Timer3
+#alias Object.Value4		:	Object.YVelocity
+#alias Object.Value6		:	Object.YOriginPos
+
+#alias Object.PropertyValue	:	Object.Quality
+
+
+// States
+#alias 0	:	WORM_STARTUP
+#alias 1	:	WORM_IDLE
+#alias 2	:	WORM_UP
+#alias 3	:	WORM_SHOOT
+#alias 4	:	WORM_DOWN
+
+// Badnik Quality / Property Values
+#alias 0	:	GOOD_QUALITY
+#alias 1	:	BAD_QUALITY
+
+#alias 1	:	SFX_S_SHOT
+
+
+sub ObjectMain
+	CallFunction(StageSetup_CheckGoodFuture2)	// Check if this should be a flower
+		switch Object.State
+			case WORM_STARTUP
+				Object.YPos += 2685500
+				Object.State++
+				break
+			
+			case WORM_IDLE
+				Object.Frame = 0
+				break
+				
+			case WORM_UP
+			if Player.TimeStop < 1
+				if Object.PropertyValue == GOOD_QUALITY
+					if Object.Timer >= 39
+						Object.State = WORM_SHOOT
+						Object.Timer = 90
+					else
+						Object.YPos -= 0x30000
+						Object.Timer += 3
+					end if
+				else
+					if Object.Timer >= 43
+						Object.State = WORM_SHOOT
+						Object.Timer = 30
+					else
+						Object.YPos -= 0xF000
+						Object.Timer += 1
+					end if
+				end if
+			end if
+				break
+				
+				
+			case WORM_SHOOT
+			
+			if Player.TimeStop < 1
+				Object.Frame = 1
+				Object.Timer++
+				if Object.Quality == 0
+					if Object.Timer >= 120
+						PlayStageSfx(2, false)
+						TempValue1  = Object.XPos
+						TempValue2  = Object.YPos
+						
+						TempValue2 += -458500
+						
+						if Object.Direction == FACING_LEFT
+							TempValue1 += 1637932
+						else
+							TempValue1 += -851500
+						end if
+						PlayStageSfx(SFX_S_SHOT, false)
+						CreateTempObject(TypeName[Worm Bullet], TempValue0, TempValue1, TempValue2)
+						Object[TempObjectPos].DrawOrder =  3
+						if Object.Direction == FACING_LEFT
+							Object[TempObjectPos].PropertyValue =  1
+						else
+							Object[TempObjectPos].PropertyValue =  0
+						end if
+						TempValue0++
+						Object.Timer = 0
+					end if
+				end if
+
+				if Player.XPos > Object.XPos
+					Object.Direction = FACING_LEFT
+				else
+					Object.Direction = FACING_RIGHT
+				end if
+			end if
+				break
+				
+			case WORM_DOWN
+			
+			if Player.TimeStop < 1
+				if Object.PropertyValue == GOOD_QUALITY
+					if Object.Timer >= 39
+						Object.State = WORM_IDLE
+					else
+						Object.YPos += 0x30000
+						Object.Timer += 3
+					end if
+				else
+					if Object.Timer >= 43
+						Object.State = WORM_IDLE
+					else
+						Object.YPos += 0xF000
+						Object.Timer += 1
+					end if
+				end if
+			end if
+				break
+		end switch
+end sub 
+
+sub ObjectPlayerInteraction
+	switch Object.State
+		case WORM_IDLE
+			PlayerObjectCollision(C_TOUCH, -128, -96, 128, 0)
+			if CheckResult == true 
+				if Player.XPos > Object.XPos
+					Object.Direction = FACING_LEFT
+				else
+					Object.Direction = FACING_RIGHT
+				end if
+				Object.State = WORM_UP
+				Object.Timer = 0
+				Object.Frame = 0
+			end if
+			break
+		case WORM_SHOOT
+			PlayerObjectCollision(C_TOUCH, -192, -96, 192, 0)
+			if CheckResult == false
+				if Player.XPos > Object.XPos
+					Object.Direction = FACING_LEFT
+				else
+					Object.Direction = FACING_RIGHT
+				end if
+				Object.Timer3++
+				if Object.Timer3 == 180
+					Object.State = WORM_DOWN
+					Object.Timer = 0
+					Object.Timer3 = 0
+					Object.Frame = 0
+				end if
+			end if
+			break
+	end switch
+	PlayerObjectCollision(C_TOUCH, -16, -20, 16, 20)
+	if CheckResult == true
+		CallFunction(Player_BadnikBreak2)
+	end if
+end sub 
+
+
+sub ObjectDraw
+	TempValue0 = Object.XPos
+	TempValue1 = Object.YPos
+	if Object.Direction == FACING_LEFT
+		TempValue0 += 0xC0000
+	else
+	end if
+	TempValue2 = Object.Frame
+	if Object.Quality == 1
+		TempValue2 += 2
+	end if
+	DrawSpriteFX(TempValue2, FX_FLIP, TempValue0, TempValue1)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-11, -20, 32, 40, 34, 150)		// #0 - WORM IDLE
+	SpriteFrame(-16, -20, 32, 40, 1, 150)		// #1 - WORM shoot
+	
+	SpriteFrame(-11, -20, 32, 40, 34, 191)		// #2 - WORM IDLE
+	SpriteFrame(-16, -20, 32, 40, 1, 191)		// #3 - WORM shoot
+	
+end sub

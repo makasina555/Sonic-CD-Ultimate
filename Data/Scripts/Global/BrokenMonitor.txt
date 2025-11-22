@@ -1,0 +1,453 @@
+//---------------Sonic CD Broken Monitor Script---------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.PowerupPos
+#alias Object.Value1	:	Object.Timer
+
+// Player Aliases
+#alias Player.Value0	:	Player.Rings
+#alias Player.Value3	:	Player.SpeedShoesTimer
+#alias Player.Value4	:	Player.InvincibleTimer
+#alias Player.Value5	:	Player.BlinkTimer
+
+// States
+#alias 0	:	BROKENMONITOR_SPAWN_POWERUP
+#alias 1	:	BROKENMONITOR_FADE_POWERUP
+#alias 2	:	BROKENMONITOR_BLANK
+
+// Collision Sides
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+#alias 3	:	CSIDE_ROOF
+
+// Player
+#alias 0	:	PLAYER_SONIC
+
+// Soundtrack
+#alias 0	:	OST_JP
+
+// Priority
+#alias 0	:	PRIORITY_BOUNDS
+#alias 1	:	PRIORITY_ACTIVE
+
+// Ink Effects
+#alias 2	:	INK_ALPHA
+
+// Panning
+#alias 0	:	PAN_RIGHT
+#alias 1	:	PAN_LEFT
+
+// Global SFX
+#alias 9	:	SFX_G_LAMPPOST
+#alias 10	:	SFX_G_BLUESHIELD
+#alias 20	:	SFX_G_1UP
+#alias 21	:	SFX_G_ACHIEVEMENT
+#alias 28	:	SFX_G_DING
+#alias 30	:	SFX_G_CLOCK
+
+// Property Values
+#alias 0	:	MONITOR_BLANK
+#alias 1	:	MONITOR_RINGS
+#alias 2	:	MONITOR_BLUE_RING
+#alias 3	:	MONITOR_SHIELD
+#alias 4	:	MONITOR_GOGGLES
+#alias 5	:	MONITOR_INVINCIBILITY
+#alias 6	:	MONITOR_SPEED_SHOES
+#alias 7	:	MONITOR_SPEED_INVSHOES
+#alias 8	:	MONITOR_CLOCK
+#alias 9	:	MONITOR_EGGMAN
+#alias 10	:	MONITOR_SLOW_SHOES
+#alias 11	:	MONITOR_EMERALD
+#alias 12	:	MONITOR_STONE
+#alias 13	:	MONITOR_S
+#alias 14	:	MONITOR_H
+#alias 15	:	MONITOR_EXTRA_LIFE
+#alias 16	:	MONITOR_RANDOM
+#alias 17	:	MONITOR_CHECKPOINT
+
+// Game Mode Aliases
+#alias 2	:	MODE_TIMEATTACK
+
+// Blue Shield possesion Property Value
+#alias 1	:	ACTIVE_SHIELD
+
+//HUD alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+sub ObjectMain
+	switch Object.State
+	case BROKENMONITOR_SPAWN_POWERUP
+		if Object.Timer < 0
+			Object.PowerupPos += Object.Timer
+			Object.Timer	  += 0x1800
+		else
+			Object.Timer = 0
+		end if
+		
+		if Object.Timer == 0
+			Object.State	 = BROKENMONITOR_FADE_POWERUP
+			Object.InkEffect = INK_ALPHA
+			switch Object.PropertyValue
+			case MONITOR_RINGS
+				Player.Rings += 10
+				if Ring.Pan == PAN_RIGHT
+					SetSfxAttributes(1, -1, -100)
+					Ring.Pan = PAN_LEFT
+				else
+					SetSfxAttributes(2, -1, 100)
+					Ring.Pan = PAN_RIGHT
+				end if
+				
+				if Player.Rings > 999
+					Player.Rings = 999
+				end if
+				
+				if Player.Rings >= Ring.ExtraLife
+					if Options.GameMode != MODE_TIMEATTACK
+
+#platform: Use_Origins
+						if game.coinMode == false
+							Player.Lives++
+						else
+							game.callbackParam0 = 1	// Set the amount of coins to add
+							EngineCallback(NOTIFY_ADD_COIN)
+						end if
+#endplatform
+
+#platform: Use_Standalone
+						Player.Lives++
+#endplatform
+
+						if Stage.PlayerListPos == PLAYER_SONIC
+							PlaySfx(SFX_G_1UP, false)
+						else
+							PlaySfx(SFX_G_ACHIEVEMENT, false)
+						end if
+						
+					end if
+					
+					Ring.ExtraLife += 100
+					if Ring.ExtraLife > 300
+						Ring.ExtraLife = 1000
+					end if
+					
+					// King of the Rings Unlock Criteria
+					if Player.Rings >= 200
+						if Stage.PlayerListPos == PLAYER_SONIC
+							if Stage.DebugMode == false
+								SetAchievement(4, 100)
+							end if
+						end if
+					end if
+				end if
+				break
+			case MONITOR_S
+				Player.Rings += 50
+				Player.Form = 1
+			break
+			
+			case MONITOR_GOGGLES
+				Object[2].Type = TypeName[Goggles]
+				Object[2].DrawOrder = 4
+				Object[2].Priority	= PRIORITY_ACTIVE
+				Object[2].XPos		= Player.XPos
+				Object[2].YPos		= Player.YPos
+			break
+			
+			case MONITOR_BLUE_RING
+				PlaySfx(SFX_G_DING, false)
+				Player.BlueRing = 1
+			break
+			
+			case MONITOR_H
+				Player.Rings += 50
+				Player.Form = 4
+			break
+			
+			case MONITOR_STONE
+				PlaySfx(SFX_G_ACHIEVEMENT, false)
+				if SpecialStage.TimeStones == 255
+					Player.TimeStones = 0
+					Good_Future				= false
+					Transporter_Destroyed	= false
+					SpecialStage.TimeStones = 0
+				else
+					SpecialStage.TimeStones = 255
+					Player.TimeStones = 8
+					if KeyPress[1].ButtonC == true
+					Good_Future				= true
+					Transporter_Destroyed	= true
+					end if
+				end if
+			break
+			
+			case MONITOR_EMERALD
+				if BonusStage.ChaosEmeralds == 127
+					BonusStage.ChaosEmeralds = 0
+				else
+					PlaySfx(SFX_G_ACHIEVEMENT, false)
+					BonusStage.ChaosEmeralds = 127
+				end if
+			break
+			
+			case MONITOR_RANDOM
+			break
+			
+			case MONITOR_EGGMAN
+				Player.State = Player_State_GotHit
+			break
+			case MONITOR_CHECKPOINT
+					LampPost.Extra = 1
+					PlaySfx(SFX_G_LAMPPOST, false)
+					LampPost.Check = Object.EntityNo
+					Rec_Milliseconds = Stage.MilliSeconds
+					Rec_Seconds		 = Stage.Seconds
+					Rec_Minutes		 = Stage.Minutes
+					LampPost.SideY = 0
+					ObjectTileCollision(CSIDE_ROOF, 0, -72, 0)
+					if CheckResult == true
+							ObjectTileCollision(CSIDE_LWALL, 24, 0, 0)
+							if CheckResult == false
+								LampPost.Side = 0x180000
+							end if
+							ObjectTileCollision(CSIDE_RWALL, -24, 0, 0)
+							if CheckResult == false
+								LampPost.Side = -0x180000
+							end if
+					end if
+				
+				break
+				
+			case MONITOR_SHIELD
+				PlaySfx(SFX_G_BLUESHIELD, false)
+				Object[4].PropertyValue = ACTIVE_SHIELD
+				if Object[4].Type != TypeName[Invincibility]
+					Object[4].Type		= TypeName[Blue Shield]
+					Object[4].Priority	= PRIORITY_ACTIVE
+					Object[4].DrawOrder = 4
+					Object[4].InkEffect = INK_ALPHA
+					Object[4].Alpha		= 160
+					Object[4].XPos		= Player.XPos
+					Object[4].YPos		= Player.YPos
+				end if
+				break
+					
+					
+			case MONITOR_CLOCK
+				PlaySfx(SFX_G_CLOCK, false)
+					Player.TimeStop = 600
+				break
+				
+			case MONITOR_INVINCIBILITY
+				Object[4].Type		= TypeName[Invincibility]
+				Object[4].Priority	= PRIORITY_ACTIVE
+				Object[4].DrawOrder = 4
+				Object[4].XPos		= Player.XPos
+				Object[4].YPos		= Player.YPos
+
+				if Options.Soundtrack == OST_JP
+					Player.InvincibleTimer = 0x4EC
+				else
+					Player.InvincibleTimer = 0x528
+				end if
+
+				Player.BlinkTimer = 0
+				Player.Visible	  = true
+				if Music.CurrentTrack == 6
+				else
+					if Music.CurrentTrack == 7
+					else
+						PlayMusic(2)
+					end if
+				end if
+				break
+				
+			case MONITOR_SPEED_SHOES
+				if Music.CurrentTrack == 6
+				else
+					if Music.CurrentTrack == 7
+					else
+						PlayMusic(3)
+					end if
+				end if
+				Player.Acceleration		= 0x1800
+				Player.AirAcceleration	= 0x3000
+				Player.TopSpeed			= 0xC0000
+				Player.SpeedShoesTimer	= 0x528
+				break
+				
+			case MONITOR_SPEED_INVSHOES
+				if Music.CurrentTrack == 6
+				else
+					if Music.CurrentTrack == 7
+					else
+						PlayMusic(8)
+					end if
+				end if
+				Object[4].Type		= TypeName[Invincibility]
+				Object[4].Priority	= PRIORITY_ACTIVE
+				Object[4].DrawOrder = 4
+				Object[4].XPos		= Player.XPos
+				Object[4].YPos		= Player.YPos
+				Player.InvincibleTimer = 0x528
+				Player.BlinkTimer = 0
+				Player.Visible	  = true
+				Player.Acceleration		= 0x1800
+				Player.AirAcceleration	= 0x3000
+				Player.TopSpeed			= 0xC0000
+				Player.SpeedShoesTimer	= 0x528
+				break
+				
+			case MONITOR_EXTRA_LIFE
+
+#platform: Use_Origins
+				if game.coinMode == false
+					Player.Lives++
+				else
+					game.callbackParam0 = 1	// Set the amount of coins to add
+					EngineCallback(NOTIFY_ADD_COIN)
+				end if
+#endplatform
+
+#platform: Use_Standalone
+				Player.Lives++
+#endplatform
+
+				PlaySfx(SFX_G_1UP, false)
+				break
+				
+			case MONITOR_TIME
+				break
+				
+			case MONITOR_TAILS1UP
+
+#platform: Use_Origins
+				if game.coinMode == false
+					Player.Lives++
+				else
+					game.callbackParam0 = 1	// Set the amount of coins to add
+					EngineCallback(NOTIFY_ADD_COIN)
+				end if
+#endplatform
+
+#platform: Use_Standalone
+				Player.Lives++
+#endplatform
+
+				PlaySfx(SFX_G_ACHIEVEMENT, false)
+				break
+				
+			case MONITOR_SUPER
+				Object[4].Type		= TypeName[Invincibility]
+				Object[4].Priority	= PRIORITY_ACTIVE
+				Object[4].DrawOrder = 4
+				Object[4].XPos		= Player.XPos
+				Object[4].YPos		= Player.YPos
+
+				Player.InvincibleTimer	= 0x528
+				Player.BlinkTimer		= 0
+				Player.Visible			= true
+				Player.Acceleration		= 0x1800
+				Player.AirAcceleration	= 0x3000
+				Player.TopSpeed			= 0xC0000
+				Player.SpeedShoesTimer	= 0x528
+				break
+				
+			end switch
+		end if
+		break
+		
+	case BROKENMONITOR_FADE_POWERUP
+		Object.Timer++
+		if Object.Timer == 30
+			Object.Timer = 0
+			Object.State = BROKENMONITOR_BLANK
+			
+			Object.PropertyValue = MONITOR_BLANK
+			Object.Priority		 = PRIORITY_BOUNDS
+		else
+			if Object.Timer > 14
+				Object.Alpha -= 16
+			end if
+		end if
+		break
+		
+	case BROKENMONITOR_BLANK
+		break
+		
+	end switch
+	
+end sub
+
+
+sub ObjectDraw
+	DrawSprite(0)
+	
+	TempValue0 = Object.PropertyValue
+	if TempValue0 > 15
+		TempValue0 += 1
+	end if
+	if TempValue0 == 15
+		if Player.Form > 0
+		 TempValue0 = 16
+		end if
+	end if
+	if TempValue0 > 0
+		DrawSpriteFX(TempValue0, FX_INK, Object.XPos, Object.PowerupPos)
+	end if
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Global/Items.gif")
+	
+	// 0 - Broken Monitor Frame
+	SpriteFrame(-16, 0, 32, 16, 51, 166)
+	
+	// 1-8 - Icons
+	SpriteFrame(-8, -8, 16, 16, 1, 68)		// #3  - Ring Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 85)		// #4  - Blue Ring Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 102)	// #5  - Shield Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 119)	// #6  - Goggles Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 119)	// #7  - Invincibility Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 85)	// #8  - Speed Shoes Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 68)	// #9  - Speed InvShoes Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 136)	// #10  - Clock Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 187)		// #11  - Robotnik Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 102)		// #12  - Slow Shoes Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 153)		// #13  - Emerald Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 170)		// #14  - Stone Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 34)		// #15  - S Screen
+	SpriteFrame(-8, -8, 16, 16, 18, 51)		// #16  - H Screen
+	// Extra Life
+		TempValue0 = Stage.PlayerListPos
+		TempValue1 = 16
+		TempValue1 *= TempValue0
+		TempValue2 = 304
+		TempValue2 -= 16
+		SpriteFrame(-8, -8, 16, 16, 304, TempValue1)		// #17  - EXTRA Screen
+		SpriteFrame(-8, -8, 16, 16, TempValue2, TempValue1)		// #18  - Super EXTRA Screen
+	// End
+	SpriteFrame(-8, -8, 16, 16, 1, 204)		// #19  - Random Screen
+	SpriteFrame(-8, -8, 16, 16, 1, 136)		// #20  - CheckPoint Screen
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-16, 0, 32, 16, 51, 166) // Broken Monitor
+
+	// Not to be used in-editor
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

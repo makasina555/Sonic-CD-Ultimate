@@ -1,0 +1,54 @@
+//-------------------Sonic CD Sonic Script--------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1    : Object.Fade
+
+// States
+#alias 0	:	SONIC_SETUP
+#alias 1	:	SONIC_TURNING
+
+// Control Mode
+#alias 0	:	CONTROLMODE_NORMAL
+
+// Players
+#alias 0	:	PLAYER_SONIC
+
+
+sub ObjectDraw
+	// First, draw the background
+	TempValue0 = Screen.XSize
+	TempValue0 /= 2
+	TempValue0 -= 80
+	TempValue1 = Screen.YSize
+	TempValue1 /= 2
+	TempValue1 -= 104
+	DrawSpriteScreenXY(0, TempValue0, TempValue1)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Title/SparklesAnimation.gif")
+	
+	SpriteFrame(0, 0, 240, 224, 0, 0)		// #0 - Sparkle 1
+	
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Title/Title.gif")
+	SpriteFrame(-47, -96, 104, 120, 1, 1)
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

@@ -1,0 +1,3376 @@
+//----------------Sonic CD Player Object Script---------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Player.Value0		:	Player.Rings
+#alias Player.Value1		:	Player.AbilityTimer
+#alias Player.Value2		:	Player.RollAnimationSpeed
+#alias Player.Value3		:	Player.SpeedShoesTimer
+#alias Player.Value4		:	Player.InvincibleTimer
+#alias Player.Value5		:	Player.BlinkTimer
+#alias Player.Value6		:	Player.MinRollSpeed
+#alias Player.Value7		:	Player.AnimationReserve
+#alias Player.Value8		:	Player.ScrollDelay
+#alias Player.Value9		:	Player.JumpOffset
+#alias Player.Value10		:	Player.JumpAbility
+#alias Player.Value11		:	Player.ActionPeelout
+#alias Player.Value12		:	Player.ActionSpindash
+#alias Player.Value13		:	Player.Look
+#alias Player.Value14		:	Player.ExtraTimer
+
+#alias Player.Value15		:	Player.FlightVelocity
+
+//HUD alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Flailing states, v4 names explains this much better
+#alias Player.Flailing[0]	:	Player.FloorSensorL
+#alias Player.Flailing[1]	:	Player.FloorSensorC
+#alias Player.Flailing[2]	:	Player.FloorSensorR
+
+// LoseRing Aliases
+#alias Object.Value0		:	Object.XVelocity
+#alias Object.Value1		:	Object.YVelocity
+
+// Warp Star Aliases
+#alias Object[3].Value0		:	WarpStar.Timer
+#alias Object[3].DrawOrder	:	WarpStar.DrawOrder
+
+// Object Score Alias
+#alias Object[26].Value0	:	ObjectScore.BadnikBonus
+
+// Pause Menu Aliases
+#alias Object[9].DrawOrder	:	PauseMenu.DrawOrder
+#alias Object[9].Priority	:	PauseMenu.Priority
+
+// Debug Mode Alias
+#alias Object[25].Value7	:	DebugMode.ButtonA
+
+// Death Event Aliases
+#alias Object.Value1		:	DeathEvent.Text1XPos	// Game or Time
+#alias Object.Value2		:	DeathEvent.Text2XPos	// Over
+#alias Object.Value3		:	DeathEvent.Timer		// Also used for fading
+#alias Object.DrawOrder		:	DeathEvent.DrawOrder
+#alias Object.State			:	DeathEvent.State
+
+// Death Event States
+#alias 0 	:	DEATHEVENT_GAMEOVER
+#alias 1 	:	DEATHEVENT_TIMEOVER
+#alias 2 	:	DEATHEVENT_FADEOUT
+#alias 3 	:	DEATHEVENT_TIMEATTACK
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+#alias 2	:	PRIORITY_ALWAYS
+
+// Gravity
+#alias 0	:	GRAVITY_GROUND
+#alias 1	:	GRAVITY_AIR
+
+// Player List Pos Aliases
+#alias 0	:	PLAYER_SONIC
+#alias 1	:	PLAYER_METAL
+#alias 2	:	PLAYER_AMY
+
+// Ink
+#alias 2	:	INK_ALPHA
+
+// Callbacks & Messages
+#alias 2	:	MESSAGE_LOSTFOCUS
+
+// Cameras
+#alias 0	:	CAMERASTYLE_FOLLOW
+#alias 1	:	CAMERASTYLE_EXTENDED
+#alias 2	:	CAMERASTYLE_EXTENDED_OFFSET_L
+#alias 3	:	CAMERASTYLE_EXTENDED_OFFSET_R
+#alias 4	:	CAMERASTYLE_HLOCKED
+
+// Damage Type
+#alias 1	:	DAMAGE_SHIELDED
+#alias 2	:	DAMAGE_HURT
+#alias 3	:	DAMAGE_DEATH
+
+// Collision Modes
+#alias 0	:	CMODE_FLOOR
+#alias 1	:	CMODE_LWALL
+#alias 2	:	CMODE_ROOF
+#alias 3	:	CMODE_RWALL
+
+// Collision Planes
+#alias 0	:	COLLISION_PLANE_A
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+#alias 3	:	CSIDE_ROOF
+#alias 4	:	CSIDE_ENTITY
+
+// Entity Collision Effects
+#alias 0	:	ECEFFECT_NONE
+#alias 1	:	ECEFFECT_RESETSTORAGE
+#alias 2	:	ECEFFECT_BOXCOL3
+
+// Control Modes
+#alias -1	:	CONTROLMODE_NONE
+#alias  0	:	CONTROLMODE_NORMAL
+
+// Shield status
+#alias 0	:	NO_SHIELD
+#alias 1	:	ACTIVE_SHIELD
+
+// Global SFX
+#alias 0	:	SFX_G_JUMP
+#alias 3	:	SFX_G_SKIDDING
+#alias 4	:	SFX_G_LOSERINGS
+#alias 5	:	SFX_G_HURT
+#alias 6	:	SFX_G_CHARGE
+#alias 7	:	SFX_G_RELEASE
+#alias 8	:	SFX_G_DESTROY
+#alias 24	:	SFX_G_FLYING
+#alias 25	:	SFX_G_TIRED
+#alias 26	:	SFX_G_OUTTAHERE
+#alias 27	:	SFX_G_SELECT
+#alias 28	:	SFX_G_DROPDASH	// Origins-exclusive SFX start here
+#alias 29	:	SFX_G_HAMMERJUMP
+#alias 30	:	SFX_G_HAMMERDASH
+#alias 31	:	SFX_G_HAMMERHIT
+#alias 32	:	SFX_G_SLIDE
+#alias 33	:	SFX_G_GLIDEDROPLAND
+#alias 34	:	SFX_G_GRAB
+#alias 29	:	SFX_G_WARP_L
+
+// Game Mode Aliases
+#alias 2	:	MODE_TIMEATTACK
+
+// Warp Destination
+#alias 0	:	WARPDEST_NONE
+
+// Mission Functions
+#alias 8	:	RULE_MERCY_BADNIKS
+
+// Engine Callbacks
+#alias 13	:	CALLBACK_PAUSE_REQUESTED
+
+// Tile Info
+#alias 8	:	TILEINFO_ANGLEB
+
+
+// Function declarations
+
+// Main functions
+#function Player_BadnikBreak
+#function Player_BadnikBreak2
+#function Player_Hit
+#function Player_Kill
+#function Player_ProcessUpdate
+#function Player_State_Static
+
+// "Physics" functions
+#function Player_HandleRollAnimSpeed
+#function Player_HandleWalkAnimSpeed
+#function Player_HandleRunAnimSpeed
+#function Player_HandleGroundMovement
+#function Player_HandleAirFriction
+#function Player_HandleRollDeceleration
+#function Player_HandleAirMovement
+#function Player_HandleOnGround
+
+// Move Starters functions
+#function Player_Action_Jump
+#function Player_Action_JumpAmy
+#function Player_Action_Spindash_S2
+#function Player_Action_Spindash_CD
+#function Player_Action_Peelout_S2
+#function Player_Action_Peelout_CD
+#function Player_Action_DblJumpTails
+
+// Player Movements
+#function Player_State_Ground
+#function Player_State_Air_NoDropDash // Origins function
+#function Player_State_Air
+#function Player_State_Roll
+#function Player_State_RollJump       // Unused - Leftover from Sonic Nexus
+#function Player_State_LookUp
+#function Player_State_Crouch
+#function Player_State_Spindash_S2
+#function Player_State_Spindash_CD
+#function Player_State_Peelout_S2
+#function Player_State_Peelout_CD
+#function Player_State_Fly
+#function Player_State_HyperDash
+#function Player_State_Blank
+#function Player_State_AmyHammerFall
+#function Player_State_AmyCrouch
+// Damage and death
+#function Player_State_GotHit
+#function Player_State_Hurt
+#function Player_State_OuttaHere
+#function Player_State_Death
+#function Player_State_Drown
+
+// Level Gimmicks
+#function Player_State_HangBar
+#function Player_State_CorkscrewRun		// Unused - Leftover from Sonic Nexus
+#function Player_State_CorkscrewRoll	// Unused - Leftover from Sonic Nexus
+#function Player_State_TubeRoll
+#function Player_State_TubeAirRoll
+#function Player_State_SpinningTop
+#function Player_State_Hugged
+#function Player_State_Ramp3D
+#function Player_State_WaterCurrent
+#function Player_SetJumpOffset
+#function Player_State_SizeChange
+
+// Origins Functions
+#function Player_HandleDropDash
+#function Player_Action_DblJumpKnux
+#function Player_State_GlideLeft
+#function Player_State_GlideRight
+#function Player_State_GlideDrop
+#function Player_State_GlideSlide
+#function Player_State_Climb
+#function Player_State_LedgePullUp
+#function Player_State_GlideLeftNoGrip
+#function Player_State_GlideRightNoGrip
+#function Player_CheckRoofGlide
+#function Player_Action_GlideDrop
+#function Player_Action_DblJumpAmy
+#function Player_Action_HammerDash
+#function Player_State_HammerDash
+#function Player_SetHammerDashSpeed
+#function Player_Setup_Startup
+
+#function Player_ClimbBlock
+#function Player_Unstick
+#function Player_CancelClimb
+#function Player_ForceNoGrip
+#function Player_ForceGrip
+
+// Used by badniks, if the conditions are met, they get destroyed, otherwise you get hurt
+
+function Player_BadnikBreak
+	CheckEqual(Player.Animation, ANI_JUMPING)
+	TempValue1  = CheckResult
+	CheckEqual(Player.Animation, ANI_ROLLDASH)
+	TempValue1 |= CheckResult
+	CheckEqual(Player.Form, 2)
+	TempValue1 |= CheckResult
+	CheckEqual(Player.Form, 5)
+	TempValue1 |= CheckResult
+	CheckEqual(Player.State, Player_State_HyperDash)
+	TempValue1 |= CheckResult
+
+	ArrayPos0   = Player.EntityNo
+	ArrayPos0  += 4
+	CheckEqual(Object[ArrayPos0].Type, TypeName[Invincibility])
+	TempValue1 |= CheckResult
+
+	// you're invincible to badniks during the warping run
+	if Warp.Timer > 0
+		TempValue1 |= true
+	end if
+
+	if Player.Animation == ANI_FLYING
+		CheckGreater(Player.YPos, Object.YPos)
+		TempValue1 |= CheckResult
+	end if
+
+	if TempValue1 == true
+		ResetObjectEntity(Object.EntityNo, Flower_TypeNo, 0, Object.XPos, Object.YPos)
+		Object.DrawOrder = 4
+
+		CreateTempObject(TypeName[Smoke Puff], 0, Object.XPos, Object.YPos)
+		Object[TempObjectPos].DrawOrder = 4
+
+		CreateTempObject(TypeName[Object Score], ObjectScore.BadnikBonus, Object.XPos, Object.YPos)
+		Object[TempObjectPos].DrawOrder = 4
+		TempValue1 = false
+		if TempValue1 == true
+			PlaySfx(SFX_G_HAMMERHIT, false)
+		else
+			PlaySfx(SFX_G_DESTROY, false)
+		end if
+
+		if Player.YVelocity > 0
+			FlipSign(Player.YVelocity)
+		else
+			Player.YVelocity += 0xC000
+		end if
+
+		switch ObjectScore.BadnikBonus
+		case 0
+			Player.Score += 100
+			break
+		case 1
+			Player.Score += 200
+			break
+		case 2
+			Player.Score += 500
+			break
+		case 3
+			Player.Score += 1000
+			break
+		end switch
+
+		// (Normally the Badnik Bonus would be updated here, but 2011 does that in the Object Score script instead? That makes things kinda weird though, check out that script for more info)
+
+#platform: Use_Haptics
+		HapticEffect(10, 0, 0, 0)
+#endplatform
+
+	else
+		if Player.InvincibleTimer == 0
+			Player.State = Player_State_GotHit
+
+			if Player.XPos > Object.XPos
+				Player.Speed = 0x20000
+			else
+				Player.Speed = -0x20000
+			end if
+		end if
+	end if
+end function
+
+function Player_BadnikBreak2
+	CheckEqual(Player.Animation, ANI_JUMPING)
+	TempValue0  = CheckResult
+	CheckEqual(Player.Animation, ANI_ROLLDASH)
+	TempValue0 |= CheckResult
+	CheckEqual(Player.Form, 2)
+	TempValue0 |= CheckResult
+	CheckEqual(Player.Form, 5)
+	TempValue0 |= CheckResult
+	CheckEqual(Player.State, Player_State_HyperDash)
+	TempValue0 |= CheckResult
+
+	ArrayPos0   = Player.EntityNo
+	ArrayPos0  += 4
+	CheckEqual(Object[ArrayPos0].Type, TypeName[Invincibility])
+	TempValue0 |= CheckResult
+
+	// you're invincible to badniks during the warping run
+	if Warp.Timer > 0
+		TempValue0 |= true
+	end if
+
+	if Player.Animation == ANI_FLYING
+		CheckGreater(Player.YPos, Object.YPos)
+		TempValue0 |= CheckResult
+	end if
+
+	if TempValue0 == true
+		ResetObjectEntity(Object.EntityNo, Flower_TypeNo, 1, Object.XPos, Object.YPos)
+		Object.DrawOrder = 4
+
+		CreateTempObject(TypeName[Smoke Puff], 0, Object.XPos, Object.YPos)
+		Object[TempObjectPos].DrawOrder = 4
+
+		CreateTempObject(TypeName[Object Score], ObjectScore.BadnikBonus, Object.XPos, Object.YPos)
+		Object[TempObjectPos].DrawOrder = 4
+		TempValue0 = false
+		if TempValue0 == true
+			PlaySfx(SFX_G_HAMMERHIT, false)
+		else
+			PlaySfx(SFX_G_DESTROY, false)
+		end if
+
+		if Player.YVelocity > 0
+			FlipSign(Player.YVelocity)
+		else
+			Player.YVelocity += 0xC000
+		end if
+
+		switch ObjectScore.BadnikBonus
+		case 0
+			Player.Score += 100
+			break
+		case 1
+			Player.Score += 200
+			break
+		case 2
+			Player.Score += 500
+			break
+		case 3
+			Player.Score += 1000
+			break
+		end switch
+
+		// (Normally the Badnik Bonus would be updated here, but 2011 does that in the Object Score script instead? That makes things kinda weird though, check out that script for more info)
+
+#platform: Use_Haptics
+		HapticEffect(10, 0, 0, 0)
+#endplatform
+
+	else
+		if Player.InvincibleTimer == 0
+			Player.State = Player_State_GotHit
+
+			if Player.XPos > Object.XPos
+				Player.Speed = 0x20000
+			else
+				Player.Speed = -0x20000
+			end if
+		end if
+	end if
+
+end function
+
+// Do you really need an explanation?
+function Player_Hit
+	ArrayPos0  = Player.EntityNo
+	ArrayPos0 += 4
+	if Object[ArrayPos0].Type != TypeName[Invincibility]
+		if Player.InvincibleTimer == 0
+			Player.State = Player_State_GotHit
+			if Player.XPos > Object.XPos
+				Player.Speed =  0x20000
+			else
+				Player.Speed = -0x20000
+			end if
+		end if
+	end if
+end function
+
+// Called by block objects to see if Knuckles should climb them
+// (Note that the block object needs to have called C_BOX3 before calling this function)
+function Player_ClimbBlock
+end function
+
+// These two functions are pretty similar, the former makes Knuckles cancel a climb into a glide drop, while the latter cancels a climb into normal air movement, instead
+
+// See above, this one's p much only called by NoGripArea's
+function Player_Unstick
+end function
+
+// See above, this one's p much only called by Bumpers
+function Player_CancelClimb
+end function
+
+// Called by No Grip Area objects to, well, force No Grip gliding
+function Player_ForceNoGrip
+end function
+
+// Called by No Grip Area objects to restore normal gliding
+function Player_ForceGrip
+end function
+
+
+// YOU DIED
+function Player_Kill
+	PlaySfx(SFX_G_HURT, false)
+
+	Player.DrawOrder = 5
+
+	Player.Speed	 = 0
+	Player.XVelocity = 0
+	Player.YVelocity = -0x68000
+
+	Player.State	 = Player_State_Death
+	Player.Animation = ANI_DYING
+
+	Player.TileCollisions		= false
+	Player.ObjectInteraction	= false
+	Screen.CameraEnabled		= false
+
+#platform: Use_Haptics
+	HapticEffect(28, 0, 0, 0)
+#endplatform
+end function
+
+function Player_ProcessUpdate
+#platform: Standard
+	if Options.AttractMode == false
+		if Player.ControlMode == CONTROLMODE_NORMAL
+			if Object[9].Type == TypeName[Blank Object]
+				if KeyPress[1].Start == true
+					KeyPress[1].Start = false
+					if Options.DevMenuFlag == true
+						Stage.State = STAGE_PAUSED
+						PauseMusic()
+						PlaySfx(SFX_G_SELECT, false)
+						StopSFX(SFX_G_FLYING)
+						StopSFX(SFX_G_TIRED)
+						Object[9].Type = TypeName[Pause Menu]
+						PauseMenu.DrawOrder = 7
+						PauseMenu.Priority	= PRIORITY_ALWAYS
+					else
+						EngineCallback(CALLBACK_PAUSE_REQUESTED) // ask the engine to open the "native" pause menu
+					end if
+				end if
+			end if
+		end if
+
+		ProcessPlayerControl()
+	end if
+#endplatform
+
+#platform: Use_Decomp
+	if Options.AttractMode == false
+		if Player.ControlMode == CONTROLMODE_NORMAL
+			if Object[9].Type == TypeName[Blank Object]
+				if Engine.Message == MESSAGE_LOSTFOCUS
+					Stage.State = STAGE_PAUSED
+					PauseMusic()
+					PlaySfx(SFX_G_SELECT, false)
+					StopSFX(SFX_G_FLYING)
+					StopSFX(SFX_G_TIRED)
+					Object[9].Type = TypeName[Pause Menu]
+					PauseMenu.DrawOrder = 7
+					PauseMenu.Priority	= PRIORITY_ALWAYS
+					if Engine.FrameSkipTimer > -1
+						Engine.FrameSkipTimer = -1
+					end if
+				end if
+			end if
+		end if
+	end if
+#endplatform
+
+#platform: Mobile
+	if Options.AttractMode == false
+		if Options.TouchControls == 0
+			if Player.ControlMode == 0
+				CheckTouchRect(0, 96, Screen.CenterX, Screen.YSize)
+				if CheckResult > -1
+					ArrayPos0 = CheckResult
+					// D-Pad XPos
+					TempValue0  = TouchScreen[ArrayPos0].XPos
+					TempValue0 -= Options.DPadX
+					// D-Pad YPos
+					TempValue1  = TouchScreen[ArrayPos0].YPos
+					TempValue1 -= 192
+
+					// tldr; check what did you touch in the d-pad
+					ATan2(TempValue2, TempValue0, TempValue1)
+					TempValue2  += 32
+					TempValue2  &= 255
+					TempValue2 >>= 6
+					switch TempValue2
+					case 0
+						KeyDown[1].Right = true
+						break
+					case 1
+						KeyDown[1].Down = true
+						break
+					case 2
+						KeyDown[1].Left = true
+						break
+					case 3
+						KeyDown[1].Up = true
+						break
+					end switch
+				end if
+
+				CheckTouchRect(Screen.CenterX, 96, Screen.XSize, 240)
+				if CheckResult > -1
+					KeyDown[1].ButtonA = true
+				end if
+
+				if DebugMode.ButtonA == false
+					KeyPress[1].ButtonA |= KeyDown[1].ButtonA
+				end if
+
+				DebugMode.ButtonA = KeyDown[1].ButtonA
+				if Object[9].Type == TypeName[Blank Object]
+
+					CheckTouchRect(240, 0, Screen.XSize, 40)
+					if CheckResult > -1
+						Stage.State = STAGE_PAUSED
+						PauseMusic()
+						PlaySfx(SFX_G_SELECT, false)
+						StopSFX(SFX_G_FLYING)
+						StopSFX(SFX_G_TIRED)
+						Object[9].Type = TypeName[Pause Menu]
+						PauseMenu.DrawOrder = 7
+						PauseMenu.Priority	= PRIORITY_ALWAYS
+						if Engine.FrameSkipTimer > -1
+							Engine.FrameSkipTimer = -1
+						end if
+
+					end if
+
+					if Engine.Message == MESSAGE_LOSTFOCUS
+						Stage.State = STAGE_PAUSED
+						PauseMusic()
+						PlaySfx(SFX_G_SELECT, false)
+						StopSFX(SFX_G_FLYING)
+						StopSFX(SFX_G_TIRED)
+						Object[9].Type = TypeName[Pause Menu]
+						PauseMenu.DrawOrder = 7
+						PauseMenu.Priority	= PRIORITY_ALWAYS
+						if Engine.FrameSkipTimer > -1
+							Engine.FrameSkipTimer = -1
+						end if
+					end if
+				end if
+			end if
+		else
+			if Player.ControlMode == CONTROLMODE_NORMAL
+				if Object[9].Type == TypeName[Blank Object]
+					if KeyPress[1].Start == true
+
+						KeyPress[1].Start = false
+						Stage.State = STAGE_PAUSED
+						PauseMusic()
+						PlaySfx(SFX_G_SELECT, false)
+						StopSFX(SFX_G_FLYING)
+						StopSFX(SFX_G_TIRED)
+						Object[9].Type = TypeName[Pause Menu]
+						PauseMenu.DrawOrder = 7
+						PauseMenu.Priority = PRIORITY_ALWAYS
+						if Engine.FrameSkipTimer > -1
+							Engine.FrameSkipTimer = -1
+						end if
+					end if
+
+					if Engine.Message == MESSAGE_LOSTFOCUS
+						Stage.State = STAGE_PAUSED
+						PauseMusic()
+						PlaySfx(SFX_G_SELECT, false)
+						StopSFX(SFX_G_FLYING)
+						StopSFX(SFX_G_TIRED)
+						Object[9].Type = TypeName[Pause Menu]
+						PauseMenu.DrawOrder = 7
+						PauseMenu.Priority  = PRIORITY_ALWAYS
+						if Engine.FrameSkipTimer > -1
+							Engine.FrameSkipTimer = -1
+						end if
+					end if
+				end if
+			end if
+		end if
+
+		ProcessPlayerControl()
+	end if
+#endplatform
+
+	// Speed Shoes control
+	if Player.SpeedShoesTimer > 0
+		if Player.TimeStop == 0
+			Player.SpeedShoesTimer--
+		end if
+		if Player.SpeedShoesTimer == 0
+			Player.Acceleration		= 0xC00
+			Player.AirAcceleration	= 0x1800
+			Player.TopSpeed 		= 0x60000
+			if Music.CurrentTrack == 3 // Speed Shoes
+				PlayMusic(0)
+			end if
+		end if
+	end if
+
+	// Invincibility Control
+	if Player.InvincibleTimer > 0
+		if Player.State != Player_State_Hurt
+			if Player.InvincibleTimer > 2000
+				Player.InvincibleTimer = 120
+				Player.BlinkTimer = 3
+			end if
+		end if
+
+		if Player.BlinkTimer > 0
+			Player.BlinkTimer++
+			if Player.BlinkTimer > 8
+				Player.BlinkTimer = 1
+			end if
+			if Player.BlinkTimer > 4
+				Player.Visible = false
+			else
+				Player.Visible = true
+			end if
+		end if
+		
+		if Player.BlinkTimer > 0
+			Player.InvincibleTimer--
+		else
+			if Player.TimeStop == 0
+				Player.InvincibleTimer--
+			end if
+		end if
+		if Player.InvincibleTimer == 0
+			Player.BlinkTimer = 0
+			Player.Visible = true
+			if Music.CurrentTrack == 2		// Invincibility
+				PlayMusic(0)
+			end if
+			if Music.CurrentTrack == 8		// InvSpeed
+				PlayMusic(0)
+			end if
+			if Object[+4].Type == TypeName[Invincibility]
+				switch Object[+4].PropertyValue
+				case NO_SHIELD
+					TempValue0  = Player.EntityNo
+					TempValue0 += 4
+					ResetObjectEntity(TempValue0, TypeName[Blank Object], 0, 0, 0)
+					break
+
+				case ACTIVE_SHIELD
+					TempValue0 = Player.EntityNo
+					TempValue0 += 4
+					ResetObjectEntity(TempValue0, TypeName[Blank Object], 0, 0, 0)
+					Object[+4].Type = TypeName[Blue Shield]
+					Object[+4].PropertyValue = ACTIVE_SHIELD
+					Object[+4].Priority 	 = PRIORITY_ACTIVE
+					Object[+4].DrawOrder	 = 4
+					Object[+4].InkEffect	 = INK_ALPHA
+					Object[+4].Alpha		 = 160
+					Object[+4].XPos			 = Player.XPos
+					Object[+4].YPos			 = Player.YPos
+					break
+
+				end switch
+			end if
+		end if
+	end if
+
+	// Restore camera position after looking up / crounching
+	if Player.State != Player_State_LookUp
+		if Player.State != Player_State_Crouch
+			if Player.LookPos > 0
+				Player.LookPos -= 2
+			end if
+			if Player.Look == 3
+				Player.Look = 0
+			end if
+			if Player.LookPos < 0
+				Player.LookPos += 2
+			end if
+		end if
+	end if
+	if Warp.Timer > 0
+		Warp.Timer++
+
+		if Warp.Timer == 204
+			Screen.CameraEnabled = false
+			CreateTempObject(TypeName[Time Warp], 0, 0, 0)
+			Object[TempObjectPos].DrawOrder = 6
+		end if
+	end if
+
+	// Keeps the camera in place for a bit after releasing S2 Spin Dash
+	if Player.ScrollDelay > 0
+		Player.ScrollDelay--
+		if Player.ScrollDelay == 0
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED
+		end if
+	end if
+
+	// Resets FlightVelocity
+	if Player.State != Player_State_Fly
+		if Player.FlightVelocity != 0
+			StopSFX(SFX_G_FLYING)
+			StopSFX(SFX_G_TIRED)
+			Player.FlightVelocity = 0
+		end if
+	end if
+
+end function
+
+// Do nothing!!
+function Player_State_Blank
+	Player.Speed = 0
+	Player.XVelocity = 0
+	Player.YVelocity = 0
+	Player.Visible = false
+	Player.InvincibleTimer = 1
+end function
+
+function Player_State_Static
+	if Player.Form == 5
+		if Player.AbilityTimer == 8
+			if Player.JumpPress == true
+				Player.Timer = 0
+				Player.State = Player_State	_HyperDash
+			end if
+		end if
+	else
+		CheckResult = false
+	end if
+	if Player.AbilityTimer >= 9
+		if Player.AbilityTimer <= 14
+			SetScreenFade(224, 224, 224, 256)
+			Player.AbilityTimer++
+		end if
+	end if
+end function
+
+function Player_State_HyperDash
+		Player.Speed = 0
+		Player.YVelocity = 0
+		Player.JumpCap = 0
+		PlaySfx(SFX_G_WARP_L, false)
+		if Player.Up == true
+			Player.YVelocity -= 0x9FFFF
+		else
+			if Player.Down == true
+				Player.YVelocity += 0x9FFFF
+			end if
+		end if
+		
+		if Player.Left == true
+			Player.Speed -= 0x9FFFF
+		else
+			if Player.Right == true
+				Player.Speed += 0x9FFFF
+			end if
+		end if
+		
+		if Player.Left == false
+			if Player.Right == false
+				if Player.Up == false
+					if Player.Down == false
+						if Player.Direction == FACING_LEFT
+							Player.Speed -= 0x9FFFF
+						else
+							Player.Speed += 0x9FFFF
+						end if
+					end if
+				end if
+			end if
+		end if
+		
+		Player.AbilityTimer++
+		Player.State = Player_State_Air
+end function
+
+// Updates animation speed while rolling
+function Player_HandleRollAnimSpeed
+	Player.RollAnimationSpeed  = Player.Speed
+	if Player.RollAnimationSpeed < 0
+		FlipSign(Player.RollAnimationSpeed)
+	end if
+	Player.RollAnimationSpeed *= 240
+	Player.RollAnimationSpeed /= 0x60000
+	Player.RollAnimationSpeed += 48
+end function
+
+
+// Animation speed while walking
+function Player_HandleWalkAnimSpeed
+	Player.AnimationSpeed  = Player.Speed
+	if Player.AnimationSpeed < 0
+		FlipSign(Player.AnimationSpeed)
+	end if
+	Player.AnimationSpeed *= 60
+	Player.AnimationSpeed /= 0x60000
+	Player.AnimationSpeed += 20
+end function
+
+// Animation speed while running
+function Player_HandleRunAnimSpeed
+	Player.AnimationSpeed  = Player.Speed
+	if Player.AnimationSpeed < 0
+		FlipSign(Player.AnimationSpeed)
+	end if
+	Player.AnimationSpeed *= 80
+	Player.AnimationSpeed /= 0x60000
+end function
+
+// This makes you move
+function Player_HandleGroundMovement
+	if Player.ControlLock > 0
+		Player.ControlLock--
+		Sin256(TempValue0, Player.Angle)
+		TempValue0   *= 0x2000
+		TempValue0  >>= 8
+		Player.Speed += TempValue0
+	else
+		if Player.Left == true
+			TempValue0 = Player.TopSpeed
+			FlipSign(TempValue0)
+			if Player.Speed > TempValue0
+				if Player.Speed > 0
+					if Player.CollisionMode == CMODE_FLOOR
+						// Skid
+						if Player.Speed > 0x40000
+							Player.Skidding = 16
+						end if
+					end if
+					if Stage.PlayerListPos == PLAYER_AMY	
+						if Player.Speed < 0x4000
+							Player.Speed 	= -0x4000
+							Player.Skidding =  0
+						else
+							Player.Speed -= 0x4000
+						end if
+					else
+						if Player.Speed < 0x8000
+							Player.Speed 	= -0x8000
+							Player.Skidding =  0
+						else
+							Player.Speed -= 0x8000
+						end if
+					end if
+				else
+					Player.Speed   -= Player.Acceleration
+					Player.Skidding = 0
+				end if
+			end if
+
+			if Player.Speed <= 0
+				Player.Direction = FACING_LEFT
+			end if
+		end if
+
+		if Player.Right == true
+			if Player.Speed < Player.TopSpeed
+				if Player.Speed < 0
+					if Player.CollisionMode == CMODE_FLOOR
+						// Skid
+						if Player.Speed < -0x40000
+							Player.Skidding = 16
+						end if
+					end if
+
+					if Stage.PlayerListPos == PLAYER_AMY	
+						if Player.Speed > -0x4000
+							Player.Speed	= 0x4000
+							Player.Skidding = 0
+						else
+							Player.Speed += 0x4000
+						end if
+					else
+						if Player.Speed > -0x8000
+							Player.Speed	= 0x8000
+							Player.Skidding = 0
+						else
+							Player.Speed += 0x8000
+						end if
+					end if
+				else
+					Player.Speed   += Player.Acceleration
+					Player.Skidding = 0
+				end if
+			end if
+			
+			if Player.Speed >= 0
+				Player.Direction = FACING_RIGHT
+			end if
+		end if
+
+		TempValue0  = Player.Left
+		TempValue0 |= Player.Right
+		if TempValue0 == false
+			//tldr, reduce speed with desaceleration, or based on angle
+			if Player.Speed > 0
+				Player.Speed -= Player.Deceleration
+				if Player.Speed < 0
+					Player.Speed = 0
+				end if
+			else
+				Player.Speed += Player.Deceleration
+				if Player.Speed > 0
+					Player.Speed = 0
+				end if
+			end if
+
+			if Player.Speed > 0x2000
+				Sin256(TempValue0, Player.Angle)
+				TempValue0   *= 0x2000
+				TempValue0  >>= 8
+				Player.Speed += TempValue0
+			end if
+
+			if Player.Speed < -0x2000
+				Sin256(TempValue0, Player.Angle)
+				TempValue0   *= 0x2000
+				TempValue0  >>= 8
+				Player.Speed += TempValue0
+			end if
+
+			if Player.Angle > 192
+				if Player.Angle < 228
+					if Player.Speed > -0x10000
+						if Player.Speed < 0x10000
+							Player.ControlLock = 30 // Lock the player to move out of the angle
+						end if
+					end if
+				end if
+			end if
+
+			if Player.Angle > 28
+				if Player.Angle < 64
+					if Player.Speed > -0x10000
+						if Player.Speed < 0x10000
+							Player.ControlLock = 30 // Lock the player to move out of the angle
+						end if
+					end if
+				end if
+			end if
+		else
+			Sin256(TempValue0, Player.Angle)
+			TempValue0   *= 0x2000
+			TempValue0  >>= 8
+			Player.Speed += TempValue0
+
+			if Player.Right == true
+				if Player.Left == false
+					if Player.Angle > 192
+						if Player.Angle < 228
+							if Player.Speed < 0x28000
+								if Player.Speed > -0x20000
+									Player.ControlLock = 30 // Lock the player to move out of the angle
+								end if
+							end if
+						end if
+					end if
+				end if
+			else
+				if Player.Left == true
+					if Player.Angle > 28
+						if Player.Angle < 64
+							if Player.Speed > -0x28000
+								if Player.Speed < 0x20000
+									Player.ControlLock = 30 // Lock the player to move out of the angle
+								end if
+							end if
+						end if
+					end if
+				end if
+			end if
+		end if
+	end if
+end function
+
+// Handle movement in the air
+function Player_HandleAirFriction
+	if Player.YVelocity > -0x40000
+		if Player.YVelocity < 0
+			TempValue0    = Player.Speed
+			TempValue0  >>= 5
+			Player.Speed -= TempValue0 // AIR CAP
+		end if
+	end if
+	TempValue0 = Player.TopSpeed
+	FlipSign(TempValue0)
+
+	if Player.Speed > TempValue0
+		if Player.Left == true
+			Player.Speed -= Player.AirAcceleration
+			Player.Direction = FACING_LEFT
+		end if
+	else
+		if Player.Left == true
+			Player.Direction = FACING_LEFT
+		end if
+	end if
+
+	if Player.Speed < Player.TopSpeed
+		if Player.Right == true
+			Player.Speed += Player.AirAcceleration
+			Player.Direction = FACING_RIGHT
+		end if
+	else
+		if Player.Right == true
+			Player.Direction = FACING_RIGHT
+		end if
+	end if
+
+	if Options.OriginalControls == false
+		if Player.Right == true
+			TempValue0 = Player.TopSpeed
+			FlipSign(TempValue0)
+			if Player.Speed < TempValue0
+				Player.Speed = TempValue0
+			end if
+		end if
+
+		if Player.Left == true
+			if Player.Speed > Player.TopSpeed
+				Player.Speed = Player.TopSpeed
+			end if
+		end if
+	end if
+end function
+
+// Handles desaceleration while rolling
+function Player_HandleRollDeceleration
+
+	if Player.Right == true
+		if Player.Speed < 0
+			Player.Speed += Player.RollingDeceleration
+		end if
+	end if
+
+	if Player.Left == true
+		if Player.Speed > 0
+			Player.Speed -= Player.RollingDeceleration
+		end if
+	end if
+
+	if Player.Speed > 0
+		Player.Speed -= Player.AirDeceleration
+		if Player.Speed < 0
+			Player.Speed = 0
+		end if
+
+		if Player.Speed == 0
+			if Player.Angle > 224
+				Player.State = Player_State_Ground
+			end if
+			if Player.Angle < 32
+				Player.State = Player_State_Ground
+			end if
+		end if
+
+		Sin256(TempValue0, Player.Angle)
+		if TempValue0 > 0
+			Sin256(TempValue0, Player.Angle)
+			TempValue0 *= 0x5000
+		else
+			Sin256(TempValue0, Player.Angle)
+			TempValue0 *= 0x1E00
+		end if
+
+		TempValue0  >>= 8
+		Player.Speed += TempValue0
+	else
+		Player.Speed += Player.AirDeceleration
+		if Player.Speed > 0
+			Player.Speed = 0
+		end if
+
+		if Player.Speed == 0
+			if Player.Angle > 224
+				Player.State = Player_State_Ground
+			end if
+			if Player.Angle < 32
+				Player.State = Player_State_Ground
+			end if
+		end if
+
+		Sin256(TempValue0, Player.Angle)
+		if TempValue0 < 0
+			Sin256(TempValue0, Player.Angle)
+			TempValue0 *= 0x5000
+		else
+			Sin256(TempValue0, Player.Angle)
+			TempValue0 *= 0x1E00
+		end if
+
+		TempValue0  >>= 8
+		Player.Speed += TempValue0
+	end if
+
+	if Player.Speed > 0x180000
+		Player.Speed = 0x180000
+	end if
+
+	if Player.Speed < -0x180000
+		Player.Speed = -0x180000
+	end if
+end function
+
+// Movement when you fall from a cliff
+function Player_HandleAirMovement
+	Player.TrackScroll = true
+
+	Player.YVelocity += Player.GravityStrength
+	if Player.YVelocity < Player.JumpCap
+		if Player.JumpHold == false
+			if Player.Timer > 0
+				Player.YVelocity  = Player.JumpCap
+				TempValue0 		  = Player.Speed
+				TempValue0		>>= 5
+				Player.Speed	 -= TempValue0
+			end if
+		end if
+	end if
+	Player.XVelocity = Player.Speed
+
+	if Player.Rotation < 256
+		if Player.Rotation > 0
+			Player.Rotation -= 4
+		else
+			Player.Rotation = 0
+		end if
+	else
+		if Player.Rotation < 512
+			Player.Rotation += 4
+		else
+			Player.Rotation = 0
+		end if
+	end if
+
+	Player.CollisionMode = CMODE_FLOOR
+	if Player.Animation == ANI_JUMPING
+		Player.AnimationSpeed = Player.RollAnimationSpeed
+	end if
+end function
+
+// Gets X and Y Velocity based on angles
+function Player_HandleOnGround
+	Player.TrackScroll = false
+
+	Cos256(TempValue0, Player.Angle)
+	TempValue0  *= Player.Speed
+	TempValue0 >>= 8
+	Player.XVelocity = TempValue0
+
+	Sin256(TempValue0, Player.Angle)
+	TempValue0  *= Player.Speed
+	TempValue0 >>= 8
+	Player.YVelocity = TempValue0
+end function
+
+// A classic move
+function Player_Action_Jump
+	CheckResult = false
+	if Player.CollisionMode == CMODE_FLOOR
+		TempValue6 = Object.XPos
+		TempValue7 = Object.YPos
+
+		Object.XPos = Player.XPos
+		Object.YPos = Player.YPos
+		TempValue0  = Player.CollisionTop
+		TempValue0 -= 2
+		ObjectTileCollision(CSIDE_RWALL, 0, TempValue0, 0)
+
+		Object.XPos = TempValue6
+		Object.YPos = TempValue7
+	end if
+
+	if CheckResult == false
+		Player.ControlLock	= 0
+		Player.Gravity		= GRAVITY_AIR
+		Player.AbilityTimer = 8
+
+		Sin256(Player.XVelocity, Player.Angle)
+		Player.XVelocity  *= Player.JumpStrength
+		Cos256(TempValue0, Player.Angle)
+		TempValue0		  *= Player.Speed
+		Player.XVelocity  += TempValue0
+		Player.XVelocity >>= 8
+
+		Sin256(Player.YVelocity, Player.Angle)
+		Player.YVelocity  *= Player.Speed
+		Cos256(TempValue0, Player.Angle)
+		TempValue0		  *= Player.JumpStrength
+		Player.YVelocity  -= TempValue0
+		Player.YVelocity >>= 8
+
+		Player.Speed		 = Player.XVelocity
+		Player.TrackScroll   = true
+		Player.Animation	 = ANI_JUMPING
+		Player.Angle		 = 0
+		Player.CollisionMode = CMODE_FLOOR
+		Player.Timer		 = 1
+		CallFunction(Player_HandleRollAnimSpeed)
+
+		Player.State = Player_State_Air
+
+		PlaySfx(SFX_G_JUMP, false)
+	end if
+
+end function
+
+function Player_Action_JumpAmy
+	CheckResult = false
+	if Player.CollisionMode == CMODE_FLOOR
+		TempValue6 = Object.XPos
+		TempValue7 = Object.YPos
+
+		Object.XPos = Player.XPos
+		Object.YPos = Player.YPos
+		TempValue0  = Player.CollisionTop
+		TempValue0 -= 2
+		ObjectTileCollision(CSIDE_RWALL, 0, TempValue0, 0)
+
+		Object.XPos = TempValue6
+		Object.YPos = TempValue7
+	end if
+
+	if CheckResult == false
+		Player.ControlLock	= 0
+		Player.Gravity		= GRAVITY_AIR
+		Player.AbilityTimer = 8
+
+		Sin256(Player.XVelocity, Player.Angle)
+		Player.XVelocity  *= Player.JumpStrength
+		Cos256(TempValue0, Player.Angle)
+		TempValue0		  *= Player.Speed
+		Player.XVelocity  += TempValue0
+		Player.XVelocity >>= 8
+
+		Sin256(Player.YVelocity, Player.Angle)
+		Player.YVelocity  *= Player.Speed
+		Cos256(TempValue0, Player.Angle)
+		TempValue0		  *= Player.JumpStrength
+		Player.YVelocity  -= TempValue0
+		Player.YVelocity >>= 8
+
+		Player.Speed		 = Player.XVelocity
+		Player.TrackScroll   = true
+		Player.Animation	 = ANI_DIAGONALBOUNCE
+		Player.AnimationReserve = ANI_DROPPING
+		Player.Angle		 = 0
+		Player.CollisionMode = CMODE_FLOOR
+		Player.Timer		 = 1
+		CallFunction(Player_HandleRollAnimSpeed)
+
+		Player.State = Player_State_Air
+
+		PlaySfx(SFX_G_JUMP, false)
+	end if
+
+end function
+
+// A true Classic, but the actual spindash is set here, this only starts it
+function Player_Action_Spindash_S2
+	Player.State		= Player_State_Spindash_S2
+	Player.Animation	= ANI_SPINDASH
+	Player.AbilityTimer = 0
+
+	PlaySfx(SFX_G_CHARGE, false)
+	// Dust Puff Code
+	CreateTempObject(TypeName[Dust Puff], Object.EntityNo, Player.XPos, Player.YPos)
+	Object[TempObjectPos].iYPos 	= Player.CollisionBottom
+	Object[TempObjectPos].YPos	   += Player.YPos
+	Object[TempObjectPos].Frame		= 4
+	Object[TempObjectPos].DrawOrder = 4
+	Object[TempObjectPos].Direction = Player.Direction
+
+#platform: Use_Haptics
+	HapticEffect(112, 0, 0, 0)
+#endplatform
+end function
+
+// Not so classic, but the actual spindash is set here, this only starts it
+function Player_Action_Spindash_CD
+	Player.State		= Player_State_Spindash_CD
+	Player.Animation	= ANI_JUMPING
+	Player.YPos		   += 0x50000
+	Player.AbilityTimer	= 0
+
+	PlaySfx(SFX_G_CHARGE, false)
+
+#platform: Use_Haptics
+	HapticEffect(112, 0, 0, 0)
+#endplatform
+end function
+
+// um yesh, Sonic 2 Peel Out, this just starts it
+function Player_Action_Peelout_S2
+	Player.State		= Player_State_Peelout_S2
+	Player.AbilityTimer = 0
+	PlaySfx(SFX_G_CHARGE, false)
+
+#platform: Use_Haptics
+	HapticEffect(115, 0, 0, 0)
+#endplatform
+end function
+
+// A true classic, this just starts it tho
+function Player_Action_Peelout_CD
+	Player.State		= Player_State_Peelout_CD
+	Player.AbilityTimer = 0
+	PlaySfx(SFX_G_CHARGE, false)
+
+#platform: Use_Haptics
+	HapticEffect(115, 0, 0, 0)
+#endplatform
+end function
+
+// Starts flying state
+function Player_Action_DblJumpTails
+	if Player.AbilityTimer > 0
+		Player.AbilityTimer--
+	else
+		if Player.JumpPress == true
+			Player.Timer = 0
+			Player.State = Player_State_Fly
+			Player.FlightVelocity = 0x800
+
+			// check that you're not in water
+			if Player.GravityStrength == 0x3800
+				PlaySfx(SFX_G_FLYING, true)
+				Player.Animation = ANI_FLYING
+			else
+				Player.Animation = ANI_SWIMMING
+			end if
+		end if
+	end if
+end function
+
+function Player_State_Ground
+		if Player.ExtraTimer < 30
+			Player.ExtraTimer++
+		end if
+		if Player.ExtraTimer == 30 
+			if Player.LookPos == 0
+				Player.Look = 0
+			end if
+		end if
+	if Player.Animation != ANI_SKIDDING	// This handles that the skid only plays sfx once
+		TempValue7 = true
+	else
+		TempValue7 = false
+	end if
+
+	CallFunction(Player_HandleGroundMovement)
+
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+		CallFunction(Player_HandleAirMovement)
+	else
+		CallFunction(Player_HandleOnGround)
+		if Player.Speed == 0
+			// Consumes the warp if you stop too late during warping run
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer > 99
+					if Warp.Timer < 220
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+
+			if Player.CollisionMode == CMODE_FLOOR
+				if Player.Timer < 240
+					Player.Animation = ANI_STOPPED
+					Player.Timer++
+				else	// Waiting animation
+					Player.Animation = ANI_WAITING
+					if Stage.PlayerListPos == 3
+						Player.Timer++
+						if Player.Timer == 10620	// I'm Outta Here!
+							Player.Timer = 0
+
+							PlaySfx(SFX_G_OUTTAHERE, false)
+
+							Player.State	 = Player_State_OuttaHere
+							Player.Animation = ANI_BORED
+						end if
+					end if
+				end if
+
+				if Player.FloorSensorC == false
+					if Player.FloorSensorR == false
+						Player.Timer = 0
+
+						if Player.Direction == FACING_LEFT
+							Player.Animation = ANI_FLAILINGLEFT
+						else
+							Player.Animation = ANI_FLAILINGRIGHT
+						end if
+					end if
+
+					if Player.FloorSensorL == false
+						Player.Timer = 0
+
+						if Player.Direction == FACING_RIGHT
+							Player.Animation = ANI_FLAILINGLEFT
+						else
+							Player.Animation = ANI_FLAILINGRIGHT
+						end if
+					end if
+
+				end if
+
+			end if
+		else
+			Player.Timer = 0
+			if Player.Speed > 0
+				if Player.Speed < 0x5F5C2
+					Player.Animation = ANI_WALKING
+					CallFunction(Player_HandleWalkAnimSpeed)
+					// Consumes the warp if you stop too late during warping run, plus deletes the warp star
+					if Warp.Destination > WARPDEST_NONE
+						if Warp.Timer > 99
+							if Warp.Timer < 204
+								Warp.Destination = WARPDEST_NONE
+							end if
+						end if
+						Warp.Timer		= 0
+						Object[3].Type	= TypeName[Blank Object]
+					end if
+				else
+					// Spawns the Warp Stars
+					if Warp.Destination > WARPDEST_NONE
+						if Warp.Timer == 0
+							Warp.Timer = 1
+							ResetObjectEntity(3, TypeName[Warp Star], 0, Player.XPos, Player.YPos)
+							WarpStar.Timer		= 7
+							WarpStar.DrawOrder	= 4
+						end if
+					end if
+
+					if Player.Speed > 0x9FFFF
+						Player.Animation = ANI_PEELOUT
+					else
+						Player.Animation = ANI_RUNNING
+					end if
+					CallFunction(Player_HandleRunAnimSpeed)
+				end if
+			else
+				if Player.Speed > -0x5F5C2
+					Player.Animation = ANI_WALKING
+					CallFunction(Player_HandleWalkAnimSpeed)
+					// Consumes the warp if you stop too late during warping run, plus deletes the warp star
+					if Warp.Destination > WARPDEST_NONE
+						if Warp.Timer > 99
+							if Warp.Timer < 204
+								Warp.Destination = WARPDEST_NONE
+							end if
+						end if
+						Warp.Timer		= 0
+						Object[3].Type	= TypeName[Blank Object]
+					end if
+				else
+					// Spawns the Warp Stars
+					if Warp.Destination > WARPDEST_NONE
+						if Warp.Timer == 0
+							Warp.Timer = 1
+							ResetObjectEntity(3, TypeName[Warp Star], 0, Player.XPos, Player.YPos)
+							WarpStar.Timer		= 7
+							WarpStar.DrawOrder	= 4
+						end if
+					end if
+
+					if Player.Speed < -0x9FFFF
+						Player.Animation = ANI_PEELOUT
+					else
+						Player.Animation = ANI_RUNNING
+					end if
+					CallFunction(Player_HandleRunAnimSpeed)
+				end if
+
+			end if
+
+		end if
+
+		// Skidding
+		if Player.Skidding > 0
+			if TempValue7 == true
+				PlaySfx(SFX_G_SKIDDING, false)
+			end if
+			Player.Animation		= ANI_SKIDDING
+			Player.AnimationSpeed	= 0
+			Player.Skidding--
+
+				if Ring.AniCount == 0
+					if Player.TimeStop < 1
+					CreateTempObject(TypeName[Dust Puff], 0, Player.XPos, Player.YPos)
+					Object[TempObjectPos].iYPos		+= Player.CollisionBottom
+					Object[TempObjectPos].DrawOrder  = Player.DrawOrder
+				end if
+			end if
+
+			if Player.Speed > 0
+				if Player.Speed < 131000
+					Player.Animation		= ANI_SKIDTURN
+				end if
+				Player.Direction = FACING_RIGHT
+			else
+				if Player.Speed > -131000
+					Player.Animation		= ANI_SKIDTURN
+				end if
+				Player.Direction = FACING_LEFT
+			end if
+		end if
+
+		// Push, there's a small delay so 2 is our "true"
+		if Player.CollisionMode == CMODE_FLOOR
+			if Player.Pushing == 2
+				Player.Animation		= ANI_PUSHING
+				Player.AnimationSpeed	= 0
+			end if
+		end if
+
+		// Jump
+		if Player.JumpPress == true
+			if Stage.PlayerListPos == PLAYER_AMY
+				CallFunction(Player_Action_JumpAmy)
+			else
+				CallFunction(Player_Action_Jump)
+			end if
+		else
+			// Look Up
+			if Player.Up == true
+				if Player.Speed == 0
+					if Player.Animation != ANI_FLAILINGLEFT
+						if Player.Animation != ANI_FLAILINGRIGHT
+							Player.State		= Player_State_LookUp
+							Player.Animation	= ANI_LOOKINGUP
+							Player.Timer		= 0
+						end if
+					end if
+				end if
+			end if
+
+			// Crouch
+			if Player.Down == true
+				if Player.Speed == 0
+					if Player.Animation != ANI_FLAILINGLEFT
+						if Player.Animation != ANI_FLAILINGRIGHT
+							Player.State		= Player_State_Crouch
+							Player.Animation	= ANI_LOOKINGDOWN
+							Player.iYPos		-= Player.JumpOffset
+							Player.Timer		= 0
+						end if
+					end if
+				else
+					// Roll
+					if Player.Left == false
+						if Player.Right == false
+							if Player.Speed > 0
+								if Player.Speed > 0x8800
+                                    if Stage.PlayerListPos == PLAYER_AMY
+                                        Player.State	 = Player_State_AmyCrouch
+                                    else
+                                        Player.State		 = Player_State_Roll
+                                        Player.Animation	 = ANI_JUMPING
+                                        Player.iYPos		-= Player.JumpOffset
+                                        Player.AbilityTimer	 = 1024
+                                    end if
+								end if
+							else
+								if Player.Speed < -0x8800
+                                    if Stage.PlayerListPos == PLAYER_AMY
+                                        Player.State	 = Player_State_AmyCrouch
+                                    else
+                                        Player.State		 = Player_State_Roll
+                                        Player.Animation	 = ANI_JUMPING
+                                        Player.iYPos		-= Player.JumpOffset
+                                        Player.AbilityTimer	 = 1024
+                                    end if
+								end if
+							end if
+						end if
+					end if
+				end if
+			end if
+		end if
+	end if
+end function
+
+function Player_State_Air_NoDropDash	// Origins function, prevents Sonic from drop dashing without jumping
+
+	Player.State			= Player_State_Air
+	CallFunction(Player_State_Air)
+end function
+
+function Player_State_AmyHammerFall
+        if Player.Animation == ANI_DIAGONALBOUNCE
+            Player.Animation = 0
+                Player.YVelocity += 327500
+            Player.XVelocity = 0
+            Player.Speed /= 2
+        end if
+        if Player.Animation == ANI_DROPPING
+            Player.Animation = 0
+                Player.YVelocity += 327500
+            Player.XVelocity = 0
+            Player.Speed /= 2
+        end if
+	CallFunction(Player_HandleAirFriction)
+		CallFunction(Player_HandleAirMovement)
+        Player.State			= Player_State_Air
+end function
+function Player_State_Air
+	CallFunction(Player_HandleAirFriction)
+	if Player.Gravity == GRAVITY_AIR	// Check that you're truly in the air
+		if Stage.PlayerListPos == PLAYER_AMY
+			if Player.JumpPress == true
+                Player.State    =   Player_State_AmyHammerFall
+			end if
+		end  if
+		CallFunction(Player_HandleAirMovement)
+
+		// More warp stuff
+		if Warp.Destination > WARPDEST_NONE
+			TempValue0 = Player.YVelocity
+			if TempValue0 < 0
+				FlipSign(TempValue0)
+			end if
+
+			if TempValue0 < 0x60000
+				TempValue0 = Player.XVelocity
+				if TempValue0 < 0
+					FlipSign(TempValue0)
+				end if
+
+				if TempValue0 < 0x60000
+					TempValue0  = Player.XVelocity
+					TempValue0 -= Warp.SpeedCompare
+					if TempValue0 < 0
+						FlipSign(TempValue0)
+					end if
+
+					if TempValue0 > 0x40000
+						if Warp.Timer > 99
+							if Warp.Timer < 204
+								Warp.Destination = WARPDEST_NONE
+							end if
+						end if
+						Warp.Timer = 0
+					end if
+				end if
+			end if
+			Warp.SpeedCompare = Player.XVelocity
+		end if
+
+		// changes the flailing with the walking, not sure when this is used
+		if Player.YVelocity > 0x20000
+			if Player.Animation == ANI_FLAILINGLEFT
+				Player.Animation = ANI_WALKING
+			end if
+			if Player.Animation == ANI_FLAILINGRIGHT
+				Player.Animation = ANI_WALKING
+			end if
+		end if
+
+		// Post-Hitting a spring
+		if Player.Animation == ANI_BOUNCING
+			if Player.YVelocity >= 0
+				if Player.AnimationReserve == ANI_STOPPED
+					Player.AnimationReserve = ANI_WALKING
+				end if
+				Player.Animation = Player.AnimationReserve
+			end if
+		end if
+		
+		if Player.Animation == ANI_DIAGONALBOUNCE
+			if Player.YVelocity >= 0
+				if Player.AnimationReserve == ANI_STOPPED
+					Player.AnimationReserve = ANI_WALKING
+				end if
+				Player.Animation = Player.AnimationReserve
+			end if
+		end if
+
+		// Post Getting hurt
+		if Player.Animation == ANI_HURT
+			if Player.YVelocity >= 0
+				if Player.AnimationReserve == ANI_STOPPED
+					Player.AnimationReserve = ANI_WALKING
+				end if
+				Player.Animation = Player.AnimationReserve
+			end if
+		end if
+
+		if Player.Animation == ANI_JUMPING
+			CallFunction(Player.JumpAbility)
+		end if
+	else
+		Player.State	= Player_State_Ground
+		CallFunction(Player_HandleOnGround)
+		Player.Skidding = 0
+	end if
+end function
+
+function Player_State_Roll
+	CallFunction(Player_HandleRollDeceleration)
+
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+		Player.Timer = 0
+		CallFunction(Player_HandleAirMovement)
+	else
+		CallFunction(Player_HandleRollAnimSpeed)
+		Player.AnimationSpeed = Player.RollAnimationSpeed
+
+		TempValue0 = Player.Speed
+		if TempValue0 < 0
+			FlipSign(TempValue0)
+		end if
+
+		// Warp-Consuming
+		if TempValue0 < 0x5F5C2
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer > 99
+					if Warp.Timer < 204
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+		else
+			// Spawn Warp Stars
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer == 0
+					Warp.Timer			= 1
+					ResetObjectEntity(3, TypeName[Warp Star], 0, Player.XPos, Player.YPos)
+					WarpStar.Timer		= 7
+					WarpStar.DrawOrder	= 4
+				end if
+			end if
+		end if
+
+		CallFunction(Player_HandleOnGround)
+
+		if Player.JumpPress == true
+			CallFunction(Player_Action_Jump)
+		end if
+	end if
+end function
+
+// Cancels input movement (Unused leftover from Sonic Nexus (2008))
+function Player_State_RollJump
+	Player.Left  = false
+	Player.Right = false
+	CallFunction(Player_HandleAirFriction)
+
+	if Player.Gravity == GRAVITY_AIR
+		CallFunction(Player_HandleAirMovement)
+	else
+
+		Player.State	= Player_State_Ground
+		CallFunction(Player_HandleOnGround)
+		Player.Skidding = 0
+	end if
+end function
+
+// Hey look up
+function Player_State_LookUp
+	if Player.Up == false
+		Player.State = Player_State_Ground
+		Player.ExtraTimer = 0
+		if Player.Look == 1
+			if Player.LookPos == 0
+				Player.Look = 2
+			end if
+		end if
+	else
+		if Player.Look == 0
+			Player.Look = 1
+		end if
+		if Player.Look == 2
+			Player.Look = 3
+		end if
+		if Player.Look == 3
+			if Player.LookPos > -112
+				Player.LookPos -= 2
+			end if
+		end if
+
+		if Player.Gravity == GRAVITY_AIR
+
+			Player.State = Player_State_Air
+			Player.Timer = 0
+		else
+			if Player.JumpPress == true
+				CallFunction(Player.ActionPeelout)
+			end if
+		end if
+	end if
+end function
+
+function Player_State_AmyCrouch
+            Player.State = Player_State_Air
+            if Player.Speed > 0
+                if Player.CollisionMode == CMODE_FLOOR
+                    if Player.Speed > 0x40000
+                        Player.Skidding = 16
+                    end if
+                end if
+                if Player.Speed < 0x4000
+                    Player.Speed 	= -0x4000
+                    Player.Skidding =  0
+                else
+                    Player.Speed -= 0x4000
+                end if
+            else
+                if Player.CollisionMode == CMODE_FLOOR
+                    if Player.Speed < 0x40000
+                        Player.Skidding = 16
+                    end if
+                end if
+                if Player.Speed > 0x4000
+                    Player.Speed    = 0x4000
+                    Player.Skidding =  0
+                else
+                    Player.Speed += 0x4000
+                end if
+            end if
+        TempValue1 = Player.Speed
+        TempValue1 /= 65536
+        Player.Rings = TempValue1
+        Player.Animation = ANI_STOPPED
+        if Player.Skidding == 0
+            Player.Skidding =  0
+            Player.State = Player_State_Ground
+        end if
+    CallFunction(Player_HandleOnGround)
+	CallFunction(Player_HandleGroundMovement)
+		if Player.Skidding > 0
+			if TempValue7 == true
+				PlaySfx(SFX_G_SKIDDING, false)
+			end if
+			Player.Skidding--
+
+			if Ring.AniCount == 0
+				if Player.TimeStop < 1
+				CreateTempObject(TypeName[Dust Puff], 0, Player.XPos, Player.YPos)
+				Object[TempObjectPos].iYPos		+= Player.CollisionBottom
+				Object[TempObjectPos].DrawOrder  = Player.DrawOrder
+				end if
+			end if
+        end if
+end function
+
+// Hey look down
+function Player_State_Crouch
+	if Player.Down == false
+		Player.State = Player_State_Ground
+		Player.ExtraTimer = 0
+		if Player.Look == 1
+			Player.Look = 2
+		end if
+		
+	else
+		if Player.Look == 0
+			Player.Look = 1
+		end if
+		if Player.Look == 2
+			Player.Look = 3
+		end if
+		if Player.Look == 3
+			if Player.LookPos < 96
+				Player.LookPos += 2
+			end if
+		end if
+
+		if Player.Gravity == GRAVITY_AIR
+
+			Player.State = Player_State_Air
+			Player.Timer = 0
+		else
+			if Player.JumpPress == true
+				CallFunction(Player.ActionSpindash)
+			end if
+		end if
+	end if
+end function
+
+function Player_State_Spindash_CD
+	if Player.Direction == FACING_RIGHT
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED_OFFSET_L
+	else
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED_OFFSET_R
+	end if
+
+	// Keep the camera lock, cancel the spin dash
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+		Player.Speed = 0
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED
+	end if
+
+	// Mashing
+	if Player.AbilityTimer > 0x4000
+		if Player.JumpPress == true
+			if Player.AbilityTimer < 0xE0000
+				Player.AbilityTimer += 0xBA00
+				Player.Frame = 0
+				PlaySfx(SFX_G_CHARGE, false)
+			end if
+		end if
+	end if
+	
+	// Charge
+	if Player.GravityStrength == 0x1000
+		if Player.AbilityTimer < 0xA0000
+			Player.AbilityTimer += 0x4000
+		end if
+	else
+		if Player.AbilityTimer < 0xE0000
+			Player.AbilityTimer += 0x4000
+		end if
+	end if
+
+		if Player.AbilityTimer >= 0x2FAE1
+			Player.Animation = ANI_ROLLDASH
+			
+
+	Player.YPos		   += 0x50000
+		end if
+	// Release
+	if Player.Down == false
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED
+		Player.Timer = 0
+
+		if Player.AbilityTimer < 0x2FFE1
+			Player.Speed = 0
+			Player.State = Player_State_Ground
+		else
+			Player.State	 = Player_State_Roll
+			Player.Animation = ANI_JUMPING
+			Player.Speed	 = Player.AbilityTimer
+
+			if Player.Direction == FACING_LEFT
+				FlipSign(Player.Speed)
+			end if
+
+			PlaySfx(SFX_G_RELEASE, false)
+		end if
+		CallFunction(Player_HandleOnGround)
+
+#platform: Use_Haptics
+		HapticEffect(42, 0, 0, 0)
+#endplatform
+
+	end if
+end function
+
+function Player_State_Peelout_CD
+	// Moves the camera
+	if Player.Direction == FACING_RIGHT
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED_OFFSET_L
+	else
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED_OFFSET_R
+	end if
+	// Cancels the Peel Out, keeps the camera
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+
+		Player.Speed = 0
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED
+	end if
+
+	// Charge
+	if Stage.PlayerListPos == PLAYER_AMY	
+		if Player.GravityStrength == 0x1000
+			if Player.AbilityTimer < 0x20000
+				Player.AbilityTimer += 0x2000
+			end if
+		else
+			if Player.AbilityTimer < 0x80000
+				Player.AbilityTimer += 0x2000
+			end if
+		end if
+	else
+		if Player.GravityStrength == 0x1000
+			if Player.AbilityTimer < 0x60000
+				Player.AbilityTimer += 0x6000
+			end if
+		else
+			if Player.AbilityTimer < 0xC0000
+				Player.AbilityTimer += 0x6000
+			end if
+		end if
+	end if
+	// Speed building, from walking to running then peelout
+	if Player.AbilityTimer < 0x5F5C2
+		Player.Animation = ANI_WALKING
+		TempValue0   = Player.AbilityTimer
+		TempValue0 >>= 16
+		TempValue0  *= 80
+		TempValue0  /= 6
+		TempValue0  += 20
+	else
+		TempValue0   = Player.AbilityTimer
+		TempValue0 >>= 16
+		TempValue0  *= 80
+		TempValue0  /= 6
+		if Player.AbilityTimer > 0x9FFFF
+			Player.Animation = ANI_PEELOUT
+		else
+			Player.Animation = ANI_RUNNING
+		end if
+	Player.AnimationSpeed = TempValue0
+	end if
+
+	// Release
+	if Player.Down == true
+		Player.State = Player_Action_Spindash_CD
+		Player.Speed = 0
+		Player.AbilityTimer = 0
+	else
+		if Player.Up == false
+		
+		Screen.CameraStyle = CAMERASTYLE_EXTENDED
+
+		Player.State = Player_State_Ground
+		// Cancels the peel out if you didn't charged it enough
+		if Player.AbilityTimer < 0x5F5C2
+			Player.Speed = 0
+		else
+			Player.Speed = Player.AbilityTimer
+			if Player.Direction == FACING_LEFT
+				FlipSign(Player.Speed)
+			end if
+
+			PlaySfx(SFX_G_RELEASE, false)
+		end if
+		CallFunction(Player_HandleOnGround)
+
+#platform: Use_Haptics
+		HapticEffect(42, 0, 0, 0)
+#endplatform
+		end if
+	end if
+	Player.AnimationSpeed = TempValue0
+end function
+
+// Tails flight
+function Player_State_Fly
+	CallFunction(Player_HandleAirFriction)
+	if Player.Gravity == GRAVITY_AIR
+		Player.XVelocity = Player.Speed
+		// Check if you have enough speed while flying to keep the warp
+		if Warp.Destination > WARPDEST_NONE
+			TempValue0 = Player.XVelocity
+			if TempValue0 < 0
+				FlipSign(TempValue0)
+			end if
+
+			TempValue1 = Player.YVelocity
+			if TempValue1 < 0
+				FlipSign(TempValue1)
+			end if
+
+			TempValue0 += TempValue1
+			if TempValue0 < 0x40000
+				if Warp.Timer > 99
+					if Warp.Timer < 220
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+		end if
+
+		if Player.YVelocity < -0x10000
+			Player.FlightVelocity = 0x800
+		else
+			if Player.YVelocity < 1
+				if Player.AbilityTimer < 60
+					Player.AbilityTimer++
+				else
+					Player.FlightVelocity = 0x800
+				end if
+			end if
+		end if
+
+		Player.YVelocity += Player.FlightVelocity
+		if Player.Timer < 480
+			if Player.GravityStrength == 0x3800
+				Player.Animation = ANI_FLYING
+			else
+				Player.Animation = ANI_SWIMMING
+			end if
+
+			Player.Timer++
+			if Player.Timer == 480
+				if Player.GravityStrength == 0x3800
+					Player.Animation = ANI_FLYINGTIRED
+					StopSfx(SFX_G_FLYING)
+					PlaySfx(SFX_G_TIRED, true)
+				else
+					Player.Animation = ANI_SWIMMINGTIRED
+				end if
+			else
+				if Player.JumpPress == true
+					Player.FlightVelocity	= -0x2000
+					Player.AbilityTimer		= 0
+				end if
+			end if
+		else
+			if Player.GravityStrength == 0x3800
+				Player.Animation = ANI_FLYINGTIRED
+			else
+				Player.Animation = ANI_SWIMMINGTIRED
+			end if
+		end if
+	else
+		Player.State = Player_State_Ground
+		CallFunction(Player_HandleOnGround)
+	end if
+
+	// If the level has a roof barrier, you're not getting too far
+	if Player.RoofBarrier == true
+		TempValue0   = Player.YPos
+		TempValue0 >>= 16
+		if TempValue0 < Player.CollisionBottom
+			Player.YPos   = Player.CollisionBottom
+			Player.YPos <<= 16
+		end if
+	end if
+end function
+
+// Player Damage
+function Player_State_GotHit
+#platform: Use_Origins
+	TempValue1 = false
+	if game.playMode == BOOT_PLAYMODE_MISSION
+		if game.missionFunctionNo == RULE_MERCY_BADNIKS
+			if game.missionValue == 1
+				game.missionValue = 0
+				TempValue1 = true
+			end if
+		end if
+	end if
+#endplatform
+
+	ArrayPos0  = Player.EntityNo
+	ArrayPos0 += 4
+	// if you had a shield, remove it
+	if Object[ArrayPos0].PropertyValue > 0
+		TempValue0 = DAMAGE_SHIELDED
+		ResetObjectEntity(ArrayPos0, TypeName[Blank Object], 0, 0, 0)
+		PlaySfx(SFX_G_HURT, false)
+	else
+		if Player.Rings == 0
+			PlaySfx(SFX_G_HURT, false)
+			TempValue0 = DAMAGE_DEATH
+		else
+			PlaySfx(SFX_G_LOSERINGS, false)
+			TempValue0 = DAMAGE_HURT
+		end if
+	end if
+
+#platform: Use_Origins
+	if TempValue1 != false
+		TempValue0 = DAMAGE_DEATH
+	end if
+#endplatform
+
+	switch TempValue0
+	case DAMAGE_SHIELDED
+#platform: Use_Haptics
+		HapticEffect(16, 0, 0, 0)
+#endplatform
+
+		Player.State			= Player_State_Hurt
+		Player.Animation		= ANI_HURT
+		Player.YVelocity		= -0x40000
+		Player.Gravity			= GRAVITY_AIR
+		Player.TrackScroll		= true
+		Player.InvincibleTimer	= 8000
+
+		if Player.GravityStrength == 0x1000
+			Player.Speed 	 >>= 1
+			Player.YVelocity >>= 1
+		end if
+		break
+
+	case DAMAGE_HURT
+#platform: Use_Haptics
+		HapticEffect(16, 0, 0, 0)
+#endplatform
+
+		if Player.CollisionPlane == COLLISION_PLANE_A
+			TempValue4 = 3
+		else
+			TempValue4 = 1
+		end if
+
+		Player.State			= Player_State_Hurt
+		Player.Animation		= ANI_HURT
+		Player.YVelocity		= -0x40000
+		Player.Gravity			= GRAVITY_AIR
+		Player.TrackScroll		= true
+		Player.InvincibleTimer	= 8000
+
+		if Player.GravityStrength == 0x1000
+			Player.Speed	 >>= 1
+			Player.YVelocity >>= 1
+		end if
+		if Player.BlueRing == 1
+			CreateTempObject(TypeName[Lose Blue Ring], Player.CollisionPlane, Player.XPos, Player.YPos)
+			Cos(Object[TempObjectPos].XVelocity, TempValue2)
+			Sin(Object[TempObjectPos].YVelocity, TempValue2)
+			Object[TempObjectPos].XVelocity		<<= 8
+			Object[TempObjectPos].YVelocity		<<= 8
+			Object[TempObjectPos].DrawOrder		  = TempValue4
+			Object[TempObjectPos].Value3		  = Player.Rings
+			Object[TempObjectPos].AnimationSpeed  = 256
+			Player.BlueRing = 0
+			Player.Rings = 0
+		else
+			// Lose ring code
+			TempValue0 = Player.Rings
+			if TempValue0 > 16
+				TempValue1  = TempValue0
+				TempValue1 -= 16
+				TempValue0  = 16
+			else
+				TempValue1 = 0
+			end if
+
+			if TempValue1 > 16
+				TempValue1 = 16
+			end if
+
+			TempValue3   = TempValue1
+			TempValue3 >>= 1
+			TempValue3 <<= 5
+
+			TempValue2  = 384
+			TempValue2 -= TempValue3
+
+			TempValue3 >>= 4
+			if TempValue3 == TempValue1
+				TempValue2 += 16
+			else
+				TempValue2 -= 16
+			end if
+
+			TempValue3 = 0
+			while TempValue3 < TempValue1
+				CreateTempObject(TypeName[Lose Ring], Player.CollisionPlane, Player.XPos, Player.YPos)
+				Cos(Object[TempObjectPos].XVelocity, TempValue2)
+				Sin(Object[TempObjectPos].YVelocity, TempValue2)
+				Object[TempObjectPos].XVelocity		<<= 8
+				Object[TempObjectPos].YVelocity		<<= 8
+				Object[TempObjectPos].DrawOrder		  = TempValue4
+				Object[TempObjectPos].AnimationSpeed  = 256
+				TempValue3++
+				TempValue2 += 32
+			loop
+			TempValue3   = TempValue0
+			TempValue3 >>= 1
+			TempValue3 <<= 5
+
+			TempValue2  = 384
+			TempValue2 -= TempValue3
+
+			TempValue3 >>= 4
+			if TempValue3 == TempValue0
+				TempValue2 += 16
+			else
+				TempValue2 -= 16
+			end if
+			TempValue3 = 0
+
+			while TempValue3 < TempValue0
+				CreateTempObject(TypeName[Lose Ring], Player.CollisionPlane, Player.XPos, Player.YPos)
+				Cos(Object[TempObjectPos].XVelocity, TempValue2)
+				Sin(Object[TempObjectPos].YVelocity, TempValue2)
+				Object[TempObjectPos].XVelocity		<<= 9
+				Object[TempObjectPos].YVelocity		<<= 9
+				Object[TempObjectPos].DrawOrder		  = TempValue4
+				Object[TempObjectPos].AnimationSpeed  = 256
+				TempValue3++
+				TempValue2 += 32
+			loop
+			Player.Rings = 0
+			Ring.ExtraLife = 100
+		end if
+		break
+
+	case DAMAGE_DEATH
+#platform: Use_Haptics
+		HapticEffect(28, 0, 0, 0)
+#endplatform
+
+		Object.DrawOrder = 5
+		Player.Speed	 = 0
+		Player.YVelocity = -0x70000
+		Player.XVelocity = 0
+		Player.State	 = Player_State_Death
+		Player.Animation = ANI_DYING
+
+		Player.TileCollisions	 = false
+		Player.ObjectInteraction = false
+		if Player.EntityNo == 0	// Check if it's was player 1 who died......what?
+			Screen.CameraEnabled = false
+		end if
+		break
+	end switch
+	// lose your warp-run if you receive damage
+	if Warp.Destination > WARPDEST_NONE
+		if Warp.Timer > 99
+			if Warp.Timer < 204
+				Warp.Destination = WARPDEST_NONE
+			end if
+		end if
+		Warp.Timer = 0
+	end if
+end function
+
+
+function Player_State_Hurt
+	if Player.Gravity == GRAVITY_AIR
+		Player.TrackScroll = true
+		if Player.GravityStrength == 0x3800
+			Player.YVelocity += 0x3000
+		else
+			Player.YVelocity += 0xF00
+		end if
+		Player.XVelocity = Player.Speed
+	else
+		Player.State			= Player_State_Ground
+		Player.InvincibleTimer	= 120
+		Player.BlinkTimer		= 3
+		Player.Speed			= 0
+		Player.XVelocity		= 0
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+
+function Player_State_OuttaHere
+	// preparing to jump
+	if Player.Timer < 140
+		Player.Timer++
+	else
+		// The Jump.
+		Player.Timer 	 = 0
+		Player.DrawOrder = 5
+
+		if Player.Direction == FACING_RIGHT
+			Player.Speed = 0x10000
+			Player.XVelocity = 0x10000
+		else
+			Player.Speed = -0x10000
+			Player.XVelocity = -0x10000
+		end if
+		Player.YVelocity = -0x58000
+		Player.State	 = Player_State_Death
+
+		Player.TileCollisions	 = false
+		Player.ObjectInteraction = false
+
+		Screen.CameraEnabled = false
+	end if
+end function
+
+// YOU DIED.
+function Player_State_Death
+	Player.ControlMode = CONTROLMODE_NONE
+	Player.YVelocity  += 0x3800
+	// Don't override the bored animation
+	if Player.Animation != ANI_BORED
+		Player.Animation = ANI_DYING
+	end if
+
+	if Player.YVelocity > 0x100000
+
+		if Player.Lives > 0
+			if Player.Animation == ANI_BORED	// Outta Here makes an automatic game over, no lifes will save you
+				Player.Lives = 0
+			else
+
+				// In Standalone, we don't have any extra things to worry about
+				Player.Lives--
+			end if
+		end if
+
+		Stage.TimeEnabled = false
+
+		// Slight workaround to make this cleaner - the check below this comes from Origins, but we need it to always be true on standalone
+
+		CheckResult = true
+
+		// Again, this check is new to Origins and doesn't exist in Standalone
+		if CheckResult != false
+			Object.Type = TypeName[Death Event]
+			DeathEvent.DrawOrder  = 7
+			DeathEvent.Text1XPos  = Screen.CenterX
+			DeathEvent.Text1XPos -= 232
+			DeathEvent.Text2XPos  = Screen.CenterX
+			DeathEvent.Text2XPos += 232
+		end if
+
+		if Options.GameMode == MODE_TIMEATTACK
+			DeathEvent.Timer = 0
+			DeathEvent.State = DEATHEVENT_TIMEATTACK
+		else
+			if Player.Lives == 0
+				DeathEvent.Timer = -2880
+				DeathEvent.State = DEATHEVENT_GAMEOVER
+				// *Technically it goes to the traditional game over in the same state
+				PlayMusic(5)
+				Stage.PauseEnabled = false
+
+			else
+				DeathEvent.Timer = 0
+				DeathEvent.State = DEATHEVENT_FADEOUT
+
+				if Stage.Minutes == 9
+					if Stage.Seconds == 59
+						DeathEvent.Timer = -2880
+						DeathEvent.State = DEATHEVENT_TIMEOVER
+
+						PlayMusic(5)
+						Stage.PauseEnabled = false
+					end if
+				end if
+			end if
+		end if
+	end if
+end function
+
+// Same as death, just slower and without the bored or time over stuff
+function Player_State_Drown
+	Player.ControlMode = CONTROLMODE_NONE
+	Player.YVelocity  += Player.GravityStrength
+	Player.Animation   = ANI_DROWNING
+
+	if Player.YVelocity > 0x80000
+
+		if Player.Lives > 0
+			Player.Lives--
+		end if
+
+		Stage.TimeEnabled = false
+
+		Object.Type = TypeName[DeathEvent]
+		DeathEvent.DrawOrder  = 7
+		DeathEvent.Text1XPos  = Screen.CenterX
+		DeathEvent.Text1XPos -= 232
+		DeathEvent.Text2XPos  = Screen.CenterX
+		DeathEvent.Text2XPos += 232
+
+		if Options.GameMode == MODE_TIMEATTACK
+			DeathEvent.Timer = 0
+			DeathEvent.State = DEATHEVENT_TIMEATTACK
+		else
+			if Player.Lives == 0
+				DeathEvent.Timer = -2880
+				DeathEvent.State = DEATHEVENT_GAMEOVER
+
+				PlayMusic(5)
+				Stage.PauseEnabled = false
+			else
+				DeathEvent.Timer = 0
+				DeathEvent.State = DEATHEVENT_FADEOUT
+			end if
+		end if
+	end if
+end function
+
+// Wacky Workbench hanging bar gimmick
+function Player_State_HangBar
+	if Player.Left == true
+		Player.Direction	  = FACING_LEFT
+		Player.Speed		  = -0x20000
+		Player.AnimationSpeed = 30
+	else
+		if Player.Right == true
+			Player.Direction	  = FACING_RIGHT
+			Player.Speed		  = 0x20000
+			Player.AnimationSpeed = 30
+		else
+			Player.Speed		  = 0
+			Player.AnimationSpeed = 0
+		end if
+	end if
+
+	TempValue1   = Player.XPos
+	TempValue1 >>= 16
+
+	TempValue2   = Player.YPos
+	TempValue2 >>= 16
+	TempValue2  += Player.CollisionTop
+	// Check that you are in the hanging bar
+	Get16x16TileInfo(TempValue0, TempValue1, TempValue2, TILEINFO_ANGLEB)
+	if TempValue0 != 3	// seems like you're not
+
+		Player.State = Player_State_Air
+		Player.Speed		  = 0
+		Player.AnimationSpeed = 0
+		Player.YVelocity	  = 0
+	end if
+
+	// Manual Drop
+	if Player.JumpPress == true
+
+		Player.State		  = Player_State_Air
+		Player.YVelocity	  = 0
+		Player.Speed		  = 0
+		Player.AnimationSpeed = 0
+		Player.YPos += 0x40000
+	end if
+	Player.XVelocity = Player.Speed
+	// Cancel warp
+	if Warp.Destination > WARPDEST_NONE
+		if Warp.Timer > 99
+			if Warp.Timer < 204
+				Warp.Destination = WARPDEST_NONE
+			end if
+		end if
+
+		Warp.Timer = 0
+	end if
+end function
+
+// Unused leftover from Sonic Nexus (2008)
+function Player_State_CorkscrewRun
+	Player.Angle = 0
+	CallFunction(Player_HandleGroundMovement)
+	Player.Animation = 34 // Corkscrew animation, it uses Nexus values and as such, it just looks like a jumbled mess in-game
+
+	if Player.Speed < 0x60000
+		if Player.Speed > -0x60000
+			Player.Animation = ANI_WALKING
+
+			Player.State	 = Player_State_Air
+			Player.Rotation	 = 0
+
+			if Player.Speed < 0
+				Player.Direction = FACING_LEFT
+			end if
+		end if
+	end if
+
+	if Player.Down == true
+		if Player.Speed > 0x199A
+			Player.State	 = Player_State_CorkscrewRoll
+			Player.Animation = ANI_JUMPING
+		end if
+
+		if Player.Speed < -0x199A
+			Player.State	 = Player_State_CorkscrewRoll
+			Player.Animation = ANI_JUMPING
+		end if
+	end if
+
+	if Player.Skidding > 0
+		if Player.Skidding == 16
+			PlaySfx(SFX_G_DESTROY, false)  // Would be Skidding SFX if using Nexus SFX list
+		end if
+		Player.Animation = ANI_SKIDDING
+		Player.Skidding--
+	end if
+
+	if Player.JumpPress == true
+		CallFunction(Player_Action_Jump)
+	else
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+// Unused leftover from Sonic Nexus (2008)
+function Player_State_CorkscrewRoll
+	Player.Angle = 0
+	CallFunction(Player_HandleRollDeceleration)
+
+	if Player.Speed < 0x60000
+		if Player.Speed > -0x60000
+
+			Player.State = Player_State_Air
+		end if
+	end if
+
+	if Player.JumpPress == true
+		CallFunction(Player_Action_Jump)
+	else
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+// Tube Switch function
+function Player_State_TubeRoll
+	if Player.Gravity == GRAVITY_AIR	// end the function if you are in the air
+
+		Player.State = Player_State_Air
+		Player.Timer = 0
+		CallFunction(Player_HandleAirMovement)
+	else
+		if Player.Speed > 0
+			if Player.Speed < Player.MinRollSpeed
+				Player.Speed = Player.MinRollSpeed
+			end if
+
+			if Player.Speed > 0x100000
+				Player.Speed = 0x100000
+			end if
+		else
+			TempValue0 = Player.MinRollSpeed
+			FlipSign(TempValue0)
+			if Player.Speed > TempValue0
+				Player.Speed = TempValue0
+				CallFunction(Player_HandleOnGround)
+			end if
+
+			if Player.Speed < -0x100000
+				Player.Speed = -0x100000
+			end if
+		end if
+
+		TempValue0 = Player.Speed
+		if TempValue0 < 0
+			FlipSign(TempValue0)
+		end if
+
+		if TempValue0 < 0x5F5C2
+			// Warp Star delete checks
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer > 99
+					if Warp.Timer < 204
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+		else
+			// Warp Star spawnning
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer == 0
+					Warp.Timer = 1
+					CreateTempObject(TypeName[Warp Star], 0, Player.XPos, Player.YPos)
+					WarpStar.Timer		= 7
+					WarpStar.DrawOrder	= 4
+				end if
+			end if
+		end if
+
+		CallFunction(Player_HandleRollDeceleration)
+		CallFunction(Player_HandleRollAnimSpeed)
+		Player.AnimationSpeed = Player.RollAnimationSpeed
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+function Player_State_TubeAirRoll
+	Player.Right = false
+	Player.Left  = false
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+		Player.Timer = 0
+		CallFunction(Player_HandleAirMovement)
+	else
+		if Player.Speed > 0
+			Player.Speed = Player.MinRollSpeed
+		else
+			TempValue0 = Player.MinRollSpeed
+			FlipSign(TempValue0)
+			Player.Speed = TempValue0
+		end if
+
+		TempValue0 = Player.Speed
+		if TempValue0 < 0
+			FlipSign(TempValue0)
+		end if
+
+		if TempValue0 < 0x5F5C2
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer > 99
+					if Warp.Timer < 204
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+		else
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer == 0
+					Warp.Timer = 1
+					CreateTempObject(TypeName[Warp Star], 0, Player.XPos, Player.YPos)
+					WarpStar.Timer		= 7
+					WarpStar.DrawOrder	= 4
+				end if
+			end if
+		end if
+		CallFunction(Player_HandleRollDeceleration)
+		CallFunction(Player_HandleRollAnimSpeed)
+		Player.AnimationSpeed = Player.RollAnimationSpeed
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+// Palmtree Panic and Wacky Workbench spinning tops
+function Player_State_SpinningTop
+	Player.Timer += Player.MinRollSpeed
+	if Player.Gravity == GRAVITY_AIR	// Drop from them if you get out of range
+
+		Player.State = Player_State_Air
+		Player.Animation = ANI_WALKING
+		Player.Timer	 = 0
+		CallFunction(Player_HandleAirMovement)
+	else
+		CallFunction(Player_HandleOnGround)
+	end if
+end function
+
+// Amy Rose's favorite function
+function Player_State_Hugged
+	if Player.Gravity == GRAVITY_AIR	// No hugs if you're in the air
+
+		Player.State = Player_State_Air
+		Player.Animation = ANI_WALKING
+		Player.Timer	 = 0
+		CallFunction(Player_HandleAirMovement)
+	else
+		CallFunction(Player_HandleOnGround)
+		// Yes, the only thing the function does is make you wait
+		if Player.Timer < 240
+			Player.Animation = ANI_STOPPED
+			Player.Timer++
+		else
+			Player.Animation = ANI_WAITING
+		end if
+
+		// Warp cancel check
+		if Warp.Destination > WARPDEST_NONE
+			if Warp.Timer > 99
+				if Warp.Timer < 204
+					Warp.Destination = WARPDEST_NONE
+				end if
+			end if
+			Warp.Timer = 0
+		end if
+
+		// Get free from Amy
+		if Player.JumpPress == true
+			CallFunction(Player_Action_Jump)
+		end if
+	end if
+end function
+
+// Palmtree Panic Ramp
+function Player_State_Ramp3D
+	CallFunction(Player_HandleGroundMovement)
+	if Player.Gravity == GRAVITY_AIR
+
+		Player.State = Player_State_Air
+		Player.Timer = 0
+		CallFunction(Player_HandleAirMovement)
+		// Set the equivalent animation for looking to the left
+		if Player.Direction == FACING_LEFT
+
+			if Player.Animation == ANI_RAMP_RUNNING3
+				Player.Animation = ANI_RAMP_RUNNING5
+			end if
+
+			if Player.Animation == ANI_RAMP_RUNNING2
+				Player.Animation = ANI_RAMP_RUNNING6
+			end if
+
+		end if
+	else
+		CallFunction(Player_HandleOnGround)
+		if Player.Speed == 0
+			// Warp Star erase check
+			if Warp.Destination > WARPDEST_NONE
+				if Warp.Timer > 99
+					if Warp.Timer < 204
+						Warp.Destination = WARPDEST_NONE
+					end if
+				end if
+				Warp.Timer = 0
+			end if
+			// Waiting timer while in the ramp
+			if Player.Timer < 240
+				Player.Animation = ANI_STOPPED
+				Player.Timer++
+			else
+				Player.Animation = ANI_WAITING
+			end if
+		else
+			// Set animation based on angle
+			if Player.Angle == 0
+				Player.Animation = ANI_RAMP_RUNNING1
+			end if
+
+			if Player.Angle > 200
+				if Player.Direction == FACING_RIGHT
+					Player.Animation = ANI_RAMP_RUNNING3
+				else
+					Player.Animation = ANI_RAMP_RUNNING5
+				end if
+			end if
+
+			if Player.Angle > 216
+				if Player.Direction == FACING_RIGHT
+					Player.Animation = ANI_RAMP_RUNNING2
+				else
+					Player.Animation = ANI_RAMP_RUNNING6
+				end if
+			end if
+
+			if Player.Angle > 232
+				Player.Animation = ANI_RAMP_RUNNING1
+			end if
+
+			if Player.Angle == 192
+				Player.Animation = ANI_RAMP_RUNNING4
+			end if
+		end if
+
+		if Player.JumpPress == true
+			CallFunction(Player_Action_Jump)
+		else
+			if Player.Up == true
+				if Player.Speed == 0
+					Player.State	 = Player_State_LookUp
+					Player.Animation = ANI_LOOKINGUP
+					Player.Timer	 = 0
+				end if
+			end if
+			if Player.Down == true
+				if Player.Speed == 0
+					Player.State	 = Player_State_Crouch
+					Player.Animation = ANI_LOOKINGDOWN
+					Player.Timer	 = 0
+				else
+					if Player.Speed >  0x199A
+                        if Stage.PlayerListPos == PLAYER_AMY
+                            Player.State	 = Player_State_AmyCrouch
+                        else
+                            Player.ControlLock	= 0
+                            Player.State		= Player_State_Roll
+                            Player.Animation	= ANI_JUMPING
+                        end if
+					end if
+
+					if Player.Speed < -0x199A
+                        if Stage.PlayerListPos == PLAYER_AMY
+                            Player.State	 = Player_State_AmyCrouch
+                        else
+                            Player.ControlLock	= 0
+                            Player.State		= Player_State_Roll
+                            Player.Animation	= ANI_JUMPING
+                        end if
+					end if
+				end if
+			end if
+		end if
+	end if
+
+	if Player.Animation != ANI_STOPPED
+		Player.AnimationSpeed = Player.Speed
+		if Player.AnimationSpeed < 0
+			FlipSign(Player.AnimationSpeed)
+		end if
+		Player.AnimationSpeed *= 60
+		Player.AnimationSpeed /= 0x60000
+		Player.AnimationSpeed += 20
+	else
+		Player.AnimationSpeed = 0
+	end if
+end function
+
+
+function Player_State_WaterCurrent
+	Player.Gravity = GRAVITY_AIR
+
+	if Player.Up == true
+		Player.YPos -= 0x20000
+	end if
+
+	if Player.Down == true
+		Player.YPos += 0x20000
+	end if
+
+	if Player.Left == true
+		Player.XPos -= 0x20000
+	end if
+
+	if Player.Right == true
+		Player.XPos += 0x20000
+	end if
+end function
+
+function Player_SetJumpOffset
+end function
+
+function Player_State_SizeChange
+	Player.TileCollisions = true
+	if Player.Gravity == GRAVITY_AIR	// Knockback after touching the laser
+		Player.TrackScroll = true
+		Player.YVelocity  += 0x3000
+		Player.XVelocity   = Player.Speed
+	else
+		Player.State = Player_State_Ground
+
+		Player.InvincibleTimer	= 120
+		Player.BlinkTimer		= 3
+
+		Player.Speed	 = 0
+		Player.XVelocity = 0
+
+		CallFunction(Player_HandleOnGround)
+		if Mini_PlayerFlag == false
+			Mini_PlayerFlag = true
+
+			Player.JumpOffset = -1
+			switch Stage.PlayerListPos
+			case PLAYER_SONIC
+				LoadAnimation("MiniSonic.Ani")
+				break
+
+			case PLAYER_METAL
+				LoadAnimation("MiniTails.Ani")
+				Object[1].Type = TypeName[Blank Object] // Mini Tails's tails are built-in with his sprites
+				break
+				
+			case PLAYER_AMY
+				LoadAnimation("MiniTails.Ani")
+				Object[1].Type = TypeName[Blank Object] // Mini Tails's tails are built-in with his sprites
+				break
+			end switch
+		else
+			Mini_PlayerFlag = false
+
+			switch Stage.PlayerListPos
+			case PLAYER_SONIC
+				LoadAnimation("Sonic.Ani")
+				Player.JumpOffset = -5
+				break
+
+			case PLAYER_METAL
+				LoadAnimation("Tails.Ani")
+				Player.JumpOffset = -1
+				Object[1].Type = TypeName[Tails Object] // Restore Tails's tails
+				break
+				
+			case PLAYER_AMY
+				LoadAnimation("Tails.Ani")
+				Player.JumpOffset = -1
+				Object[1].Type = TypeName[Tails Object] // Restore Tails's tails
+				break
+			end switch
+		end if
+
+
+		BindPlayerToObject(0, 0)
+	end if
+end function
+
+
+function Player_HandleDropDash
+end function
+
+function Player_Action_DblJumpKnux
+end function
+
+
+function Player_State_GlideLeft
+end function
+
+
+function Player_State_GlideRight
+end function
+
+
+function Player_State_GlideDrop
+end function
+
+
+function Player_State_GlideSlide
+end function
+
+
+function Player_State_Climb
+end function
+
+
+function Player_State_LedgePullUp
+end function
+
+
+function Player_State_GlideLeftNoGrip
+end function
+
+
+function Player_State_GlideRightNoGrip
+end function
+
+
+function Player_CheckRoofGlide
+end function
+
+
+function Player_Action_GlideDrop
+end function
+
+
+function Player_Action_DblJumpAmy
+end function
+
+
+function Player_Action_HammerDash
+end function
+
+
+function Player_State_HammerDash
+end function
+
+
+function Player_SetHammerDashSpeed
+end function
+
+
+function Player_Setup_Startup
+end function
+
+sub ObjectMain
+    
+	if Stage.PlayerListPos == PLAYER_AMY	
+		if Player.Speed > 0
+            if Player.Speed > 0x9FFFF
+                Player.Speed -= 0xD000
+            end if
+        else
+            if Player.Speed < -0x9FFFF
+                Player.Speed += 0xD000
+            end if
+        end if
+    end if
+	//Player.Score = Player.BTPZ 
+	//if Player.BTPZ == 2
+	//	Player.Direction = FACING_LEFT
+	//	Player.BTPZ = 3
+	//	Player.ScreenXPos = Player.XPos
+	//	Player.ScreenYPos = Player.YPos
+	//end if
+	//	if Player.BTPZ == 1
+	//		ArrayPos0 = 32
+	//		while ArrayPos0 < 1056
+	//			if Object[ArrayPos0].Type == TypeName[ZoneMoving]	
+	//				if Object[ArrayPos0].PropertyValue == 1
+	//					if LampPost.Check < 31
+	//						Player.XPos = Object[ArrayPos0].XPos
+	//						Player.YPos = Object[ArrayPos0].YPos
+	//					end if
+	//					Player.BTPZ = 2
+	//				end if
+	//			end if
+	//			ArrayPos0++
+	//		loop
+	//	end if
+	if Stage.PlayerListPos == 2
+		if HUD.CurrentTimePeriod == 0
+			HUD.CurrentTimePeriod = 4
+			Stage.ListPos += 4
+			LoadStage()
+		end if 
+	end if
+	if Player.TimeStop > 0
+		Player.TimeStop--
+		PauseMusic()
+	else
+		ResumeMusic()
+	end if
+	// Only PC had access to debug mode, so here's a hack to prevent it on mobile
+	TempValue0 = false
+#platform: Standard
+	TempValue0 = Stage.DebugMode
+#endplatform
+
+	if TempValue0 == true
+		if KeyPress[1].ButtonB == true	// Turn Debug Mode
+			Object.Type = TypeName[Debug Mode]
+
+			if Stage.PlayerListPos != PLAYER_SONIC // PLAYER_SONIC in origins
+				Object[+1].Type = TypeName[Blank Object]
+			end if
+
+			Player.YVelocity	= 0
+			Player.State		= Player_State_Static
+			Player.Frame		= 0
+			Player.Rotation		= 0
+
+			Player.ObjectInteraction	= false
+			Player.TileCollisions		= true
+			Player.DrawOrder			= 4
+
+			Player.AbilityTimer = 0
+			Player.MinRollSpeed = 0
+
+			Screen.CameraEnabled = true
+			Screen.CameraStyle = CAMERASTYLE_EXTENDED
+		else
+			// Handle Player
+			CallFunction(Player_ProcessUpdate)
+			CallFunction(Player.State)
+			ProcessAnimation()
+
+			if Player.Animation == ANI_JUMPING
+				Screen.AdjustCameraY = Player.JumpOffset
+			else
+				if Player.Animation == ANI_ROLLDASH
+					Screen.AdjustCameraY = Player.JumpOffset
+				else
+					if Player.Animation == ANI_LOOKINGDOWN
+						Screen.AdjustCameraY = Player.JumpOffset
+					else
+						if Screen.AdjustCameraY == Player.JumpOffset
+							Screen.AdjustCameraY = 0
+							Player.iYPos += Player.JumpOffset
+						end if
+					end if
+				end if
+			end if
+
+			if Player.YVelocity > 0x100000
+				Player.YVelocity = 0x100000
+			end if
+
+			PlayerTileCollision()
+
+			if CheckResult == true
+				if Player.Animation == ANI_JUMPING
+					if Player.Down == false
+						Player.Animation	 = ANI_WALKING
+						Screen.AdjustCameraY = 0
+						Player.iYPos		+= Player.JumpOffset
+					end if
+				end if
+			end if
+		end if
+	else
+		// Mobile version ObjectMain starts here, since there wasn't a debug mode
+		// Handle Player
+		CallFunction(Player_ProcessUpdate)
+		CallFunction(Player.State)
+
+		ProcessAnimation()
+
+		if Player.Animation == ANI_JUMPING
+			Screen.AdjustCameraY = Player.JumpOffset
+		else
+			if Screen.AdjustCameraY == Player.JumpOffset
+				Screen.AdjustCameraY = 0
+				Player.iYPos += Player.JumpOffset
+			end if
+		end if
+
+		if Player.YVelocity > 0x100000
+			Player.YVelocity = 0x100000
+		end if
+
+		PlayerTileCollision()
+		if CheckResult == true
+			if Player.Animation == ANI_JUMPING
+				if Player.Down == false
+					Player.Animation	 = ANI_WALKING
+					Screen.AdjustCameraY = 0
+					Player.iYPos		+= Player.JumpOffset
+				end if
+			end if
+		end if
+	end if
+end sub
+
+
+sub ObjectDraw
+	if Player.Animation != Player.PrevAnimation
+		Player.PrevAnimation  = Player.Animation
+		Player.Frame		  = 0
+		Player.AnimationTimer = 0
+		Player.AnimationSpeed = 0
+	end if
+
+	DrawPlayerAnimation()
+end sub
+
+
+sub ObjectStartup
+	ArrayPos0 = 32
+	while ArrayPos0 < 1056
+		if Object[ArrayPos0].Type == TypeName[Player Object]
+			switch Stage.PlayerListPos
+			case PLAYER_SONIC
+				LoadPalette("Players/Sonic.act", 0, 64, 0, 16)
+				ResetObjectEntity(0, TypeName[Player Object], 0, Object[ArrayPos0].XPos, Object[ArrayPos0].YPos)
+				Player.XPos = Object[ArrayPos0].XPos
+				Player.YPos = Object[ArrayPos0].YPos
+
+				LoadAnimation("Sonic.Ani")
+				BindPlayerToObject(0, 0)
+
+				Player.State = Player_State_Air
+
+				Player.Priority = PRIORITY_ACTIVE
+
+				Player.DrawOrder = 4
+
+				Player.TopSpeed				=  0x60000
+				Player.Acceleration			=  0xC00
+				Player.Deceleration			=  0xC00
+				Player.AirAcceleration		=  0x1800
+				Player.AirDeceleration		=  0x600
+				Player.GravityStrength		=  0x3800
+				Player.JumpStrength			=  0x68000
+				Player.JumpCap				= -0x40000
+				Player.RollingDeceleration	=  0x2000
+
+				Player.JumpOffset			= -5
+
+				Player.JumpAbility			= Player_State_Static
+				Player.ActionPeelout = Player_Action_Peelout_CD
+				Player.ActionSpindash = Player_Action_Spindash_CD
+				break
+
+			case PLAYER_METAL
+				LoadPalette("Players/Sonic.act", 0, 64, 0, 16)
+				ResetObjectEntity(0, TypeName[Player Object], 0, Object[ArrayPos0].XPos, Object[ArrayPos0].YPos)
+				Player.XPos = Object[ArrayPos0].XPos
+				Player.YPos = Object[ArrayPos0].YPos
+
+				LoadAnimation("Sonic.Ani")
+				BindPlayerToObject(0, 0)
+
+				Player.State = Player_State_Air
+
+				Player.Priority = PRIORITY_ACTIVE
+
+				Player.DrawOrder = 4
+
+				Player.TopSpeed				=  0x60000
+				Player.Acceleration			=  0xC00
+				Player.Deceleration			=  0xC00
+				Player.AirAcceleration		=  0x1800
+				Player.AirDeceleration		=  0x600
+				Player.GravityStrength		=  0x3800
+				Player.JumpStrength			=  0x68000
+				Player.JumpCap				= -0x40000
+				Player.RollingDeceleration	=  0x2000
+
+				Player.JumpOffset			= -5
+
+				Player.JumpAbility			= Player_State_Static
+				Player.ActionPeelout = Player_Action_Peelout_CD
+				Player.ActionSpindash = Player_Action_Spindash_CD
+				break
+				
+			case PLAYER_AMY
+				LoadPalette("Players/Amy.act", 0, 64, 0, 16)
+				ResetObjectEntity(0, TypeName[Player Object], 0, Object[ArrayPos0].XPos, Object[ArrayPos0].YPos)
+				Player.XPos = Object[ArrayPos0].XPos
+				Player.YPos = Object[ArrayPos0].YPos
+
+				LoadAnimation("Amy.Ani")
+				BindPlayerToObject(0, 0)
+
+				Player.State	 = Player_State_Air
+				Player.Priority  = PRIORITY_ACTIVE
+				Player.DrawOrder = 4
+
+				Player.TopSpeed				=  0x60000
+				Player.Acceleration			=  0xC00
+				Player.Deceleration			=  0xC00
+				Player.AirAcceleration		=  0x1800
+				Player.AirDeceleration		=  0x600
+				Player.GravityStrength		=  0x3800
+				Player.JumpStrength			=  0x68000
+				Player.JumpCap				= -0x40000
+				Player.RollingDeceleration	=  0x2000
+
+				Player.JumpOffset			= -1
+
+				Player.JumpAbility			= Player_State_Static
+				Player.ActionPeelout		= Player_Action_Peelout_CD
+				Player.ActionSpindash = Player_Action_JumpAmy
+				break
+
+			end switch
+
+			GetAnimationByName(ANI_SPINNING_TOP, "Spinning Top")
+			GetAnimationByName(ANI_RAMP_RUNNING1, "3D Ramp 1")
+			GetAnimationByName(ANI_RAMP_RUNNING2, "3D Ramp 2")
+			GetAnimationByName(ANI_RAMP_RUNNING3, "3D Ramp 3")
+			GetAnimationByName(ANI_RAMP_RUNNING4, "3D Ramp 4")
+			GetAnimationByName(ANI_RAMP_RUNNING5, "3D Ramp 5")
+			GetAnimationByName(ANI_RAMP_RUNNING6, "3D Ramp 6")
+			GetAnimationByName(ANI_ROLL3D, "3D Ramp 7")
+			GetAnimationByName(ANI_SIZE_CHANGE, "Size Change")
+
+			ResetObjectEntity(ArrayPos0, TypeName[Blank Object], 0, 0, 0)
+		end if
+
+		ArrayPos0++
+	loop
+end sub

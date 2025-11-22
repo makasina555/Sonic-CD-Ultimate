@@ -1,0 +1,60 @@
+//-----------------Sonic CD Rock Script-----------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+
+//HUD alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Next Period
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+#alias 4	:	TIME_CORRUPTED_PRESENT
+#alias 5 	: 	TIME_FURTHER_PAST
+
+sub ObjectMain
+    if PPZ.Cutscene == 0
+        PPZ.Cutscene = 1
+        Player.xpos =  object.xpos
+        Player.Ypos =  object.Ypos
+    end if
+    if PPZ.Cutscene == 1
+        Player.xpos =  object.xpos
+        Player.Ypos =  object.Ypos
+		if Player.ControlMode == 0
+            object.xpos += 0xC0000
+        end if
+		if object.xpos >= 0xC0000
+            Player.Speed += 0xC0000
+            Player.Animation = ANI_PEELOUT
+            PPZ.Cutscene = 2
+        end if
+    end if
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R1/Objects.gif")
+
+	SpriteFrame(-20, -16, 40, 32, 216, 1)	// #0 - Rock
+	SpriteFrame(-20, -16, 40, 32, 68, 218)	// #0 - Rock
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("R1/Objects.gif")
+	SpriteFrame(-20, -16, 40, 32, 216, 1)	// #0 - Rock
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

@@ -1,0 +1,42 @@
+//-----------------Sonic CD BULLET Gun Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.Timer1
+#alias Object.Value2	:	Object.YVelocity
+#alias Object.Value3	:	Object.XVelocity
+
+
+#alias 1	:	SFX_S_SHOT
+sub ObjectMain
+	Object.DrawOrder = 3
+	Object.Timer++
+	if Object.Timer >= 180
+		PlayStageSfx(2, false)
+		TempValue1  = Object.XPos
+		TempValue2  = Object.YPos
+		
+		
+		if Object.PropertyValue == 1
+			Object.Direction = FACING_LEFT
+		else
+		end if
+		PlayStageSfx(SFX_S_SHOT, false)
+		CreateTempObject(TypeName[Arrow], TempValue0, TempValue1, TempValue2)
+		Object[TempObjectPos].DrawOrder =  3
+		Object[TempObjectPos].PropertyValue = Object.PropertyValue
+		TempValue0++
+		Object.Timer = 0
+	end if
+end sub
+
+sub ObjectDraw
+	DrawSpriteFX(0, FX_FLIP, Object.XPos, Object.YPos)
+end sub
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-4, -4, 8, 8, 200, 7)
+end sub

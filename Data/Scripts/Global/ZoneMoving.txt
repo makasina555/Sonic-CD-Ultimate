@@ -1,0 +1,241 @@
+//----------------Sonic CD Act Finish Script------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0			:	Object.Timer
+
+// HUD Alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Player Aliases
+#alias Object[0].Type  			:	Player.Type
+#alias Object[0].Value0			:	Player.Rings
+
+// States
+#alias -1	:	ACTFINISH_NULL				// Origins exclusive
+
+#alias 0	:	PLAYER_SONIC
+
+// Control Modes
+#alias -1	:	CONTROLMODE_NONE
+#alias  0	:	CONTROLMODE_NORMAL
+
+// Time Period Aliases
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+#alias 4	:	TIME_CORRUPTED_PRESENT
+#alias 5 	: 	TIME_FURTHER_PAST
+
+sub ObjectMain
+	if Object.State == 1
+			SetScreenFade(0, 0, 0, Object.Timer)
+			if Object.Timer == 384
+				Fade_Colour = 0
+				Object.Timer = 0
+				Object.State = 2
+			else
+				Object.Timer += 4
+			end if
+			if Object.Timer == 4
+				Player.Animation = ANI_WALKING
+				Player.ControlMode = CONTROLMODE_NONE
+			end if
+			if Object.Timer > 4
+				Player.Speed = -0x2F5C2
+				Player.Left  = false
+				Player.Right = false
+			end if
+	end if
+	if Object.State == 2
+		switch HUD.CurrentTimePeriod
+					case TIME_PRESENT
+						Stage.ListPos -= 6
+						break
+						
+					case TIME_PAST
+						Stage.ListPos -= 5
+						break
+						
+					case TIME_GOOD_FUTURE
+						if Stage.ActNo == 3
+							Stage.ListPos -= 2
+						else
+							Stage.ListPos -= 4
+						end if
+						break
+						
+					case TIME_BAD_FUTURE
+						if Stage.ActNo == 3
+							Stage.ListPos -= 1
+						else
+							Stage.ListPos -= 3
+						end if
+						break
+						
+					case TIME_CORRUPTED_PRESENT
+						Stage.ListPos -= 2
+						break
+						
+					case TIME_FURTHER_PAST
+						Stage.ListPos -= 1
+						break
+					end switch
+					
+			Player.BTPZ = 1
+			LoadStage()
+			LampPost.Check = 0
+	end if
+	if Object.State == 3
+			SetScreenFade(0, 0, 0, Object.Timer)
+			if Object.Timer == 384
+				Fade_Colour = 0
+				Object.Timer = 0
+				Object.State = 4
+			else
+				Object.Timer += 4
+			end if
+			if Object.Timer == 4
+				Player.Animation = ANI_WALKING
+				Player.ControlMode = CONTROLMODE_NONE
+			end if
+			if Object.Timer > 4
+				Player.Speed = 0x0F5C2
+				Player.Left  = false
+				Player.Right = false
+			end if
+	end if
+	if Object.State == 4
+		switch HUD.CurrentTimePeriod
+					case TIME_PRESENT
+						Stage.ListPos += 6
+						break
+						
+					case TIME_PAST
+						Stage.ListPos += 5
+						break
+						
+					case TIME_GOOD_FUTURE
+						if Stage.ActNo == 3
+							Stage.ListPos += 2
+						else
+							Stage.ListPos += 4
+						end if
+						break
+						
+					case TIME_BAD_FUTURE
+						if Stage.ActNo == 3
+							Stage.ListPos += 1
+						else
+							Stage.ListPos += 3
+						end if
+						break
+						
+					case TIME_CORRUPTED_PRESENT
+						Stage.ListPos += 2
+						break
+						
+					case TIME_FURTHER_PAST
+						Stage.ListPos += 1
+						break
+					end switch
+					
+		Player.BTPZ = 0
+		LoadStage()
+		LampPost.Check = 0
+	end if
+end sub
+
+
+
+sub ObjectPlayerInteraction
+	if Object.PropertyValue == 0
+		PlayerObjectCollision(C_TOUCH, -8, -8, 8, 8)
+		if CheckResult == true
+			Object.State = 1
+		end if
+	end if
+	if Player.BTPZ == 3
+		if Object.PropertyValue == 2
+			PlayerObjectCollision(C_TOUCH, -8, -8, 8, 8)
+			if CheckResult == true
+				Object.State = 3
+			end if
+		end if
+	end if
+end sub
+
+
+sub ObjectStartup
+	// Load the appropriate sheet based on the current character
+	if Stage.PlayerListPos == PLAYER_SONIC
+		LoadSpriteSheet("Global/Display.gif")
+	else
+		LoadSpriteSheet("Global/Display_t.gif")
+	end if
+	
+	// Act Results Frames
+	
+	// 0 - "SONIC GOT"
+	SpriteFrame(0,   0,   136, 16, 0,   206)
+	
+	// 1-3 - Act Numbers
+	SpriteFrame(0,   0,   8,   16, 194, 223)
+	SpriteFrame(0,   0,   16,  16, 203, 223)
+	SpriteFrame(0,   0,   16,  16, 220, 223)
+	
+	// 4 - "THROUGH"
+	SpriteFrame(0,   0,   113, 16, 137, 206)
+	
+	// 5 - "Zone"
+	SpriteFrame(0,   0,   56,  16, 137, 223)
+	
+	// 6 - Score text
+	SpriteFrame(0,   0,   39,  11, 1,   1)
+	
+	// 7 - Rings text
+	SpriteFrame(0,   0,   31,  11, 1,   33)
+	
+	// 8 - Time text
+	SpriteFrame(0,   0,   31,  11, 1,   17)
+	
+	// 9 - Bonus text
+	SpriteFrame(0,   0,   41,  11, 1,   107)
+	
+	// 10-19 - Numbers
+	SpriteFrame(0,   0,   8,   11, 1,   50)
+	SpriteFrame(0,   0,   8,   11, 10,  50)
+	SpriteFrame(0,   0,   8,   11, 19,  50)
+	SpriteFrame(0,   0,   8,   11, 28,  50)
+	SpriteFrame(0,   0,   8,   11, 1,   62)
+	SpriteFrame(0,   0,   8,   11, 10,  62)
+	SpriteFrame(0,   0,   8,   11, 19,  62)
+	SpriteFrame(0,   0,   8,   11, 28,  62)
+	SpriteFrame(0,   0,   8,   11, 1,   74)
+	SpriteFrame(0,   0,   8,   11, 10,  74)
+	
+	// 20 - "SONIC MADE A GOOD"
+	SpriteFrame(-60, 0, 256,   16, 0,   240)
+	
+	// 21 - "FUTURE IN"
+	SpriteFrame(-12, 0, 136,   16, 0,   223)
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Display.gif")
+	SpriteFrame(0, 0, 113, 16, 137, 206)
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

@@ -1,0 +1,232 @@
+//-----------------Sonic CD Monitor Script--------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value1	:	Object.GravityStrength
+#alias Object.Value2	:	Object.CollisionPlane
+
+// Broken Monitor Aliases
+#alias Object.Value0	:	BrokenMonitor.YVelocity
+#alias Object.Value1	:	BrokenMonitor.Timer
+#alias Object.Priority	:	BrokenMonitor.Priority
+#alias Object.Alpha		:	BrokenMonitor.Alpha
+
+// Player Aliases
+#alias 1	:	GRAVITY_AIR
+
+// States
+#alias 0	:	MONITOR_IDLE
+#alias 1	:	MONITOR_FALLING
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+
+// Hit Values
+#alias 4	:	PLAYER_COL_ROOF
+
+// Global SFX
+#alias 8	:	SFX_G_DESTROY
+
+// Property Values
+#alias 1	:	SCREEN_STATIC_1
+#alias 2	:	SCREEN_STATIC_2
+#alias 3	:	SCREEN_RING
+#alias 4	:	SCREEN_BLUE_RING
+#alias 5	:	SCREEN_SHIELD
+#alias 6	:	SCREEN_GOGGLES
+#alias 7	:	SCREEN_INVINCIBILITY
+#alias 8	:	SCREEN_SPEED_SHOES
+#alias 9	:	SCREEN_SPEED_INVSHOES
+#alias 10	:	SCREEN_CLOCK
+#alias 11	:	SCREEN_EGGMAN
+#alias 12	:	SCREEN_SLOW_SHOES
+#alias 13	:	SCREEN_EMERALD
+#alias 14	:	SCREEN_STONE
+#alias 15	:	SCREEN_S_MONITOR
+#alias 16	:	SCREEN_H_MONITOR
+#alias 17	:	SCREEN_EXTRA_LIFE
+#alias 18	:	SCREEN_RANDOM
+#alias 19	:	SCREEN_CHECKPOINT
+
+// Players
+#alias 1	:	PLAYER_TAILS
+
+// Game Mode Aliases
+#alias 2	:	MODE_TIMEATTACK
+
+// Collision Plane
+#alias 1	:	COLLISION_PLANE_B
+
+
+sub ObjectMain
+	if Object.State == MONITOR_FALLING
+		Object.GravityStrength += 0x3800
+		Object.YPos			   += Object.GravityStrength
+		
+		if Object.GravityStrength >= 0
+			ObjectTileCollision(CSIDE_FLOOR, 0, 16, 0)
+			if CheckResult == true
+				Object.GravityStrength = 0
+				Object.State = MONITOR_IDLE
+			end if
+		end if
+	end if
+end sub
+
+
+sub ObjectPlayerInteraction
+	if Player.CollisionPlane == Object.CollisionPlane
+		TempValue0 = false
+		if Player.Gravity == GRAVITY_AIR
+			if Player.YVelocity < 0
+				TempValue0 = true
+			end if
+		end if
+
+		if TempValue0 == false
+			CheckEqual(Player.Animation, ANI_JUMPING)
+			TempValue1  = CheckResult
+			CheckEqual(Player.Animation, ANI_SPINDASH)
+			TempValue2  = CheckResult
+			if TempValue2 == true
+				TempValue1 = true
+			end if
+			if TempValue1 == true
+				PlayerObjectCollision(C_TOUCH, -16, -14, 16, 16)
+				if CheckResult == true
+					if TempValue2 == true
+						Player.Animation = ANI_JUMPING
+						Player.State = Player_State_Roll
+					end if
+					Object.State = MONITOR_IDLE
+
+					CreateTempObject(TypeName[Smoke Puff], 0, Object.XPos, Object.YPos)
+					
+					Object[TempObjectPos].DrawOrder = 4
+
+					FlipSign(Player.YVelocity)
+					if Player.YVelocity > -0x20000
+						Player.YVelocity = -0x20000
+					end if
+					
+					Object.Type = TypeName[Broken Monitor]
+					BrokenMonitor.Priority	= PRIORITY_ACTIVE
+					BrokenMonitor.Alpha		= 255
+					BrokenMonitor.YVelocity = Object.YPos
+					BrokenMonitor.Timer		= -0x30000
+					PlaySfx(SFX_G_DESTROY, false)
+				
+#platform: Use_Haptics
+					HapticEffect(16, 0, 0, 0)
+#endplatform
+
+				end if
+			else
+				PlayerObjectCollision(C_BOX, -15, -14, 15, 16)
+			end if
+		else
+			PlayerObjectCollision(C_BOX, -15, -16, 15, 16)
+			if CheckResult == PLAYER_COL_ROOF
+				Object.State			= MONITOR_FALLING
+				Object.GravityStrength	= -0x20000
+
+				Player.YVelocity = 0x20000
+			end if
+		end if
+	end if
+end sub
+
+
+sub ObjectDraw
+	TempValue0 = Object.PropertyValue
+	TempValue0 += 2
+	if TempValue0 > 17
+		TempValue0 += 1
+	end if
+	if TempValue0 == 17
+		if Player.Form > 0
+		 TempValue0 = 18
+		end if
+	end if
+		DrawSprite(0)
+	if Player.TimeStop > 0
+		DrawSprite(TempValue0)
+	else
+		Object.Frame++
+		if Object.Frame > 65
+			Object.Frame = 0
+		end if
+
+		switch Object.Frame
+		case 0
+		case 2
+			DrawSprite(0)
+			break
+
+		case 1
+		case 4
+			DrawSprite(1)
+			break
+
+		case 8
+		case 10
+			DrawSprite(2)
+			break
+
+		default
+			DrawSprite(TempValue0)
+			
+		end switch
+	end if 
+end sub
+
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 1)		// #0  - Monitor
+	SpriteFrame(-8, -10, 16, 16, 1, 34)		// #1  - Static 1 Screen 
+	SpriteFrame(-8, -10, 16, 16, 1, 51)		// #2  - Static 2 Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 68)		// #3  - Ring Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 85)		// #4  - Blue Ring Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 102)	// #5  - Shield Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 119)	// #6  - Goggles Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 119)	// #7  - Invincibility Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 85)	// #8  - Speed Shoes Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 68)	// #9  - Speed InvShoes Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 136)	// #10  - Clock Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 187)		// #11  - Robotnik Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 102)		// #12  - Slow Shoes Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 153)		// #13  - Emerald Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 170)		// #14  - Stone Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 34)		// #15  - S Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 51)		// #16  - H Screen
+	// Extra Life
+		TempValue0 = Stage.PlayerListPos
+		TempValue1 = 16
+		TempValue1 *= TempValue0
+		TempValue2 = 304
+		TempValue2 -= 16
+		SpriteFrame(-8, -10, 16, 16, 304, TempValue1)		// #17  - EXTRA Screen
+		SpriteFrame(-8, -10, 16, 16, TempValue2, TempValue1)		// #18  - Super EXTRA Screen
+	// End
+	SpriteFrame(-8, -10, 16, 16, 1, 204)		// #19  - Random Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 136)		// #20  - CheckPoint Screen
+
+
+	if Options.GameMode == MODE_TIMEATTACK
+		ArrayPos0 = 32
+		while ArrayPos0 < 1056
+			if Object[ArrayPos0].Type == TypeName[Monitor]
+				if Object[ArrayPos0].PropertyValue == SCREEN_EXTRA_LIFE
+					Object[ArrayPos0].Type = TypeName[Blank Object]
+				end if
+			end if
+			ArrayPos0++
+		loop
+	end if
+end sub

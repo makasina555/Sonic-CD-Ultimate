@@ -1,0 +1,548 @@
+//----------------Sonic CD Player Object Script---------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0		:	Object.Timer
+#alias Object.Value1		:	Object.RingsTimer
+#alias Object.Value2		:	Object.Pal1
+#alias Object.Value3		:	Object.Pal2
+#alias Object.Value4		:	Object.Ability
+#alias Object.Value5		:	Object.Transmision
+#alias Object.Value6		:	Object.Timer2
+#alias Object.Value7		:	Object.Timer3
+
+#alias Player.Value0		:	Player.Rings
+#alias Player.Value3		:	Player.SpeedShoesTimer
+#alias Player.Value4		:	Player.InvincibleTimer
+
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Time Period Aliases
+#alias 0 : TIME_PRESENT
+#alias 1 : TIME_PAST
+#alias 2 : TIME_GOOD_FUTURE
+#alias 3 : TIME_BAD_FUTURE
+#alias 4 : TIME_CORRUPTED_PRESENT
+#alias 5 : TIME_FURTHER_PAST
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+
+#alias 6	:	TRACK_SUPER
+#alias 6	:	TRACK_HYPER
+Sub ObjectMain
+		switch Player.TimeStones
+			case 1
+				if Player.Rings >= 160
+					TempValue1 = true
+				end if
+				break
+			case 2
+				if Player.Rings >= 140
+					TempValue1 = true
+				end if
+				break
+			case 3
+				if Player.Rings >= 120
+					TempValue1 = true
+				end if
+				break
+			case 4
+				if Player.Rings >= 100
+					TempValue1 = true
+				end if
+				break
+			case 5
+				if Player.Rings >= 80
+					TempValue1 = true
+				end if
+				break
+			case 6
+				if Player.Rings >= 60
+					TempValue1 = true
+				end if
+				break
+			case 7
+				if Player.Rings >= 40
+					TempValue1 = true
+				end if
+				break
+		end switch
+	
+	if SpecialStage.TimeStones >= 127
+		TempValue1 = true
+	end if
+	if TempValue1 == true
+		if Object.Timer2 >= 90
+			switch Player.Form 
+			case 0
+			case 3
+			case 6
+				Object.Transmision++
+				if Object.Pal1 == 0
+					Object.Pal1 = 0
+					Object.Pal2 = 4
+				end if
+				if Object.Transmision == 8
+					Object.Transmision = 0
+					Object.Pal1 += 4
+					Object.Pal2 += 4
+				end if
+				if Object.Pal1 == 28
+					Object.Pal1 = 12
+					Object.Pal2 = 16
+				end if
+				LoadPalette("Players/SonicTimeForm.act",0,66,Object.Pal1,Object.Pal2) 
+			break
+			end switch
+		end if		
+		
+		if Object.Timer3 >= 90
+			switch Player.Form 
+			case 0
+			case 3
+			case 6
+				Object.Transmision++
+				if Object.Pal1 == 0
+					Object.Pal1 = 0
+					Object.Pal2 = 4
+				end if
+				if Object.Transmision == 8
+					Object.Transmision = 0
+					Object.Pal1 += 4
+					Object.Pal2 += 4
+				end if
+				if Object.Pal1 == 28
+					Object.Pal1 = 12
+					Object.Pal2 = 16
+				end if
+				LoadPalette("Players/SonicTimeForm.act",0,66,Object.Pal1,Object.Pal2) 
+			break
+			end switch
+		end if
+		
+		if Object.Timer3 < 90
+			if Object.Timer2 < 90
+				if Object.Pal1 > 0
+					Object.Transmision++
+					if Object.Pal1 == 0
+						Object.Pal1 = 0
+						Object.Pal2 = 4
+					end if
+					if Object.Transmision >= 8
+						Object.Transmision = 0
+						Object.Pal1 -= 4
+						Object.Pal2 -= 4
+					end if
+					LoadPalette("Players/SonicTimeForm.act",0,66,Object.Pal1,Object.Pal2) 
+				else
+					LoadPalette("Players/Sonic.act",0,64,0,6)
+				end if
+			end if	
+		end if
+		
+		CheckNotEqual(HUD.CurrentTimePeriod, TIME_GOOD_FUTURE)
+		TempValue0  = CheckResult
+		CheckNotEqual(HUD.CurrentTimePeriod, TIME_BAD_FUTURE)
+		TempValue0 &= CheckResult
+		if TempValue0 != false
+			if Player.State == Player_State_Peelout_CD
+				Object.Timer2++
+				if Player.InvincibleTimer	< 0x1
+					Player.InvincibleTimer	= 0x1
+				end if
+			end if
+			
+				if Object.Timer2 < 124
+					if Player.State == Player_State_Peelout_CD
+					else
+						Object.Timer2 = 0
+					end if
+				end if
+				
+			if Player.Down == true
+				if Object.Timer2 >= 124
+					Player.State = Player_State_Ground
+					Object.Timer2 = 0
+					Warp.Destination = 0
+				end if
+			else
+				if Object.Timer2 >= 124
+					if Player.State == Player_State_Peelout_CD
+						Warp.Destination = 2
+					else
+						Screen.CameraEnabled=0
+						CreateTempObject(TypeName[TimeWarp],0,0,0)
+						Warp.Timer = 204
+						Object[TempObjectPos].DrawOrder=6
+						PlaySfx(12,0)
+						Object.Timer2 = 0
+						
+						switch Player.TimeStones
+							case 1
+								if Player.Rings >= 160
+									Player.Rings -= 160
+								end if
+								break
+							case 2
+								if Player.Rings >= 140
+									Player.Rings -= 140
+								end if
+								break
+							case 3
+								if Player.Rings >= 120
+									Player.Rings -= 120
+								end if
+								break
+							case 4
+								if Player.Rings >= 100
+									Player.Rings -= 100
+								end if
+								break
+							case 5
+								if Player.Rings >= 80
+									Player.Rings -= 80
+								end if
+								break
+							case 6
+								if Player.Rings >= 60
+									Player.Rings -= 60
+								end if
+								break
+							case 7
+								if Player.Rings >= 40
+									Player.Rings -= 40
+								end if
+								break
+						end switch
+					end if
+				end if
+			end if
+		end if
+		
+		if HUD.CurrentTimePeriod < TIME_FURTHER_PAST
+			if Player.State == Player_State_Spindash_CD
+				Object.Timer3++
+				if Player.InvincibleTimer	< 0x1
+					Player.InvincibleTimer	= 0x1
+				end if
+			end if
+			
+				if Object.Timer3 < 124
+					if Player.State == Player_State_Spindash_CD
+					else
+						Object.Timer3 = 0
+					end if
+				end if
+				
+			if Player.Up == true
+				if Object.Timer3 >= 124
+					Player.State = Player_State_Ground
+					Object.Timer3 = 0
+					Warp.Destination = 0
+				end if
+			else
+				if Object.Timer3 >= 124
+					if Player.State == Player_State_Spindash_CD
+						Warp.Destination = 1
+					else
+						Screen.CameraEnabled=0
+						CreateTempObject(TypeName[TimeWarp],0,0,0)
+						Warp.Timer = 204
+						Object[TempObjectPos].DrawOrder=6
+						PlaySfx(13,0)
+						Object.Timer3 = 0
+						
+						switch Player.TimeStones
+							case 1
+								if Player.Rings >= 160
+									Player.Rings -= 160
+								end if
+								break
+							case 2
+								if Player.Rings >= 140
+									Player.Rings -= 140
+								end if
+								break
+							case 3
+								if Player.Rings >= 120
+									Player.Rings -= 120
+								end if
+								break
+							case 4
+								if Player.Rings >= 100
+									Player.Rings -= 100
+								end if
+								break
+							case 5
+								if Player.Rings >= 80
+									Player.Rings -= 80
+								end if
+								break
+							case 6
+								if Player.Rings >= 60
+									Player.Rings -= 60
+								end if
+								break
+							case 7
+								if Player.Rings >= 40
+									Player.Rings -= 40
+								end if
+								break
+						end switch
+					end if
+				end if
+			end if
+		end if
+	end if
+	
+	
+	
+	switch Player.Form
+	case 0
+		if BonusStage.ChaosEmeralds == 127
+				if Player.Rings >= 50
+					if Player.Animation == ANI_JUMPING
+						if KeyPress.ButtonC == true
+							if Object.Ability < 2
+								Object.Ability +=2
+							end if
+						end if
+					end if
+					if Object.Ability == 2
+						Object.Ability = 0
+						Player.Form = 1
+					end if
+				end if
+		end if
+	break
+	
+	case 1
+		Object.Timer++
+				if Player.InvincibleTimer	< 0x1
+					Player.InvincibleTimer	= 0x1
+				end if
+		if Object.Pal1 == 0
+			Object.Pal1 = 0
+			Object.Pal2 = 4
+		end if	
+		if Object.Timer == 4
+			Object.Timer = 0
+			Object.Pal1 += 4
+			Object.Pal2 += 4
+		end if
+		LoadPalette("Players/SonicSuperForm.act",0,66,Object.Pal1,Object.Pal2) 
+		PlayMusic(TRACK_SUPER)
+		if Object.Pal1 >= 24
+			Object.Timer = 0
+			Player.Form = 2
+		end if	
+		if Player.Rings == 0
+			Object.Timer = 0
+			Player.Form = 3
+		endif
+	break
+	
+	case 2 
+		if Player.GravityStrength==14336
+			Player.JumpStrength = 0x76A70
+			Player.JumpCap = -262144
+			Player.Acceleration	= 0x1800
+			Player.AirAcceleration	= 0x3000
+			Player.TopSpeed	= 0xC0000
+			Player.Visible=1
+		endif
+		Player.InvincibleTimer = Player.Rings
+		Object.RingsTimer++
+		if Object.RingsTimer == 60
+			Player.Rings -= 1
+			Object.RingsTimer = 0
+		endif
+		//Pal
+		Object.Timer++
+		if Object.Timer == 4
+			Object.Timer = 0
+			if Object.Pal1 == 40
+				Object.Pal1 = 20
+				Object.Pal2 = 24
+			else
+				Object.Pal1 += 4
+				Object.Pal2 += 4
+			end if
+		end if
+		LoadPalette("Players/SonicSuperForm.act",0,66,Object.Pal1,Object.Pal2)
+		if Player.Rings == 0
+			Object.Timer = 0
+			Player.Form = 3
+		endif
+				if Player.Rings >= 50
+					if Player.Animation == ANI_JUMPING
+						if KeyPress.ButtonC == true
+							if Object.Ability < 2
+								Object.Ability +=2
+							end if
+						end if
+					end if
+					if Object.Ability == 2
+						Object.Ability = 0
+						Object.Timer = 1
+						Object.Pal1 = 192
+						LoadPalette("Players/SonicHyperForm.act",0,66,Object.Pal1,Object.Pal2)
+						Player.Form = 5
+					end if
+				end if
+	break
+	
+	case 3
+		Object.Timer++
+		if Object.Pal1 > 24
+			Object.Pal1 = 24
+			Object.Pal2 = 28
+		end if	
+		if Object.Timer == 4
+			Object.Timer = 0
+			Object.Pal1 -= 4
+			Object.Pal2 -= 4
+		end if
+		LoadPalette("Players/SonicSuperForm.act",0,66,Object.Pal1,Object.Pal2) 
+		if Object.Pal1 == 0
+			PlayMusic(0)
+			LoadPalette("Players/Sonic.act",0,64,0,6)
+			Object.Timer = 0
+			Player.Form = 0
+			Object.Timer = 0
+			if Player.GravityStrength==14336
+				Player.TopSpeed = 0x60000
+
+				Player.Acceleration = 0xC00
+				Player.Deceleration = 0xC00
+				
+				Player.AirAcceleration = 0x1800
+				Player.AirDeceleration = 0x600
+
+				Player.GravityStrength	= 0x3800
+				Player.JumpStrength		= 0x68000
+				Player.JumpCap			= -0x40000
+			end if
+		else
+		end if	
+	break
+	
+	case 4
+		Object.Timer++
+				if Player.InvincibleTimer	< 0x1
+					Player.InvincibleTimer	= 0x1
+				end if
+		if Object.Pal1 == 0
+			Object.Pal1 = 0
+			Object.Pal2 = 4
+		end if	
+		if Object.Timer == 4
+			Object.Timer = 0
+			Object.Pal1 += 4
+			Object.Pal2 += 4
+		end if
+		LoadPalette("Players/SonicHyperForm.act",0,66,Object.Pal1,Object.Pal2) 
+		if Object.Pal1 >= 24
+			Object.Timer = 0
+			Player.Form = 5
+			PlayMusic(TRACK_HYPER)
+		end if	
+	break
+	
+	case 5
+		if Player.GravityStrength==14336
+			Player.JumpStrength = 0x76A70
+			Player.JumpCap = -262144
+			Player.Acceleration	= 0x1800
+			Player.AirAcceleration	= 0x3000
+			Player.TopSpeed	= 0xC0000
+			Player.Visible=1
+		endif
+		Player.InvincibleTimer = Player.Rings
+		Object.RingsTimer++
+		if Object.RingsTimer == 60
+			Player.Rings -= 1
+			Object.RingsTimer = 0
+		endif
+		if Player.Rings == 0
+			Object.Timer = 0
+			Player.Form = 6
+		endif
+		//Pal
+		Object.Timer++
+		if Object.Timer == 2
+			Object.Timer = 0
+			if Object.Pal1 == 212
+				Object.Pal1 = 20
+				Object.Pal2 = 24
+			else
+				Object.Pal1 += 4
+				Object.Pal2 += 4
+			end if
+		end if
+		LoadPalette("Players/SonicHyperForm.act",0,66,Object.Pal1,Object.Pal2)
+					if Player.Animation == ANI_JUMPING
+						if KeyPress.ButtonC == true
+							if Object.Ability < 2
+								Object.Ability +=2
+							end if
+						end if
+					end if
+					if Object.Ability == 2
+						Object.Ability = 0
+						Player.Form = 6
+					end if
+	break
+	
+	case 6
+		Object.Timer++
+		if Object.Pal1 > 24
+			Object.Pal1 = 24
+			Object.Pal2 = 28
+		end if	
+		if Object.Timer == 4
+			Object.Timer = 0
+			Object.Pal1 -= 4
+			Object.Pal2 -= 4
+		end if
+		LoadPalette("Players/SonicHyperForm.act",0,66,Object.Pal1,Object.Pal2) 
+		if Object.Pal1 == 0
+			PlayMusic(0)
+			LoadPalette("Players/Sonic.act",0,64,0,6)
+			Object.Timer = 0
+			Player.Form = 0
+			Object.Timer = 0
+			if Player.GravityStrength==14336
+				Player.TopSpeed = 0x60000
+
+				Player.Acceleration = 0xC00
+				Player.Deceleration = 0xC00
+				
+				Player.AirAcceleration = 0x1800
+				Player.AirDeceleration = 0x600
+
+				Player.GravityStrength	= 0x3800
+				Player.JumpStrength		= 0x68000
+				Player.JumpCap			= -0x40000
+			end if
+		end if	
+	break
+	end switch
+end sub
+
+sub ObjectStartup
+	Object[31].Type = TypeName[Player Form]
+	Object[31].Priority = PRIORITY_ACTIVE
+	switch Player.Form 
+	case 1
+	case 2
+		PlayMusic(TRACK_SUPER)
+	break
+	case 4
+	case 5
+		PlayMusic(TRACK_HYPER)
+	break
+	end switch
+end sub	

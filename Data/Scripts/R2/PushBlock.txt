@@ -1,0 +1,85 @@
+//---------------Sonic CD Ultimate Push Block Script---------------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.XVelocity
+#alias Object.Value2	:	Object.YVelocity
+#alias Object.Value3	:	Object.GoTimer
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+#alias Object.Value6  : object.beingPushed
+
+// Global SFX
+#alias 22	:	SFX_G_EXPLOSION
+#alias 1	:	GRAVITY_AIR
+
+// from 8 onwards it will be considered debris
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+
+sub ObjectMain
+				ObjectTileCollision(CSIDE_FLOOR, 0, 16, 0)
+				ObjectTileGrip(CSIDE_FLOOR, 14, 16, 0)
+				if CheckResult == false
+					Object.YVelocity += 0x4000
+					Object.YPos += Object.YVelocity
+				end if
+end sub
+
+
+sub ObjectPlayerInteraction
+	PlayerObjectCollision(C_BOX, -16, -16, 16, 16)
+	
+	object.Xvelocity = 0
+	if Player.Gravity == 0
+		PlayerObjectCollision(C_TOUCH, -17, -16, 0, 16)
+		if checkResult == true
+			if Player.right == true
+				ObjectTileGrip(CSIDE_LWALL, 0, 0, 0)
+				if CheckResult == false
+						object.XPos += 0x6000
+						Player.XPos += 0x6000
+						object.Xvelocity += 0x6000
+						object.beingPushed = true
+				end if
+			end if
+		end if
+		PlayerObjectCollision(C_TOUCH, 0, -16, 17, 16)
+		if checkResult == true
+			if Player.left == true
+				ObjectTileGrip(CSIDE_RWALL, 0, 0, 0)
+				if CheckResult == false
+						object.XPos -= 0x6000
+						Player.XPos -= 0x6000
+						object.Xvelocity -= 0x6000
+						object.beingPushed = true
+				end if
+			end if
+		end if
+	end if
+
+	if object.Xvelocity != 0
+		TempValue0 = oscillation
+		TempValue0 &= 31
+		if TempValue0 < 3
+			PlayStageSfx(6, false)
+		end if
+	end if
+
+end sub
+
+
+
+sub ObjectDraw
+		DrawSprite(0)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+
+	SpriteFrame(-16, -16, 32, 32, 34, 1)		// #0 - Block
+end sub
+

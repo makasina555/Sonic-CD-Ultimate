@@ -1,0 +1,40 @@
+//----------------Sonic CD Ring Sparkle Script----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+
+sub ObjectMain
+	
+	Object.Timer++
+	if Object.Timer == 6
+		
+		Object.Timer = 0
+		Object.Frame++
+		
+		if Object.Frame == 4
+			Object.Type = TypeName[Blank Object]
+			Object.Frame = 0
+		end if
+	end if
+	
+end sub
+
+
+sub ObjectDraw
+	DrawSprite(Object.Frame)
+end sub
+
+
+sub ObjectStartup
+	
+	LoadSpriteSheet("Global/Rings.gif")
+	
+	// 0-3 - Ring Sparkle Frames
+	SpriteFrame(-8, -8, 16, 16, 1, 69)
+	SpriteFrame(-8, -8, 16, 16, 18, 69)
+	SpriteFrame(-8, -8, 16, 16, 1, 86)
+	SpriteFrame(-8, -8, 16, 16, 18, 86)
+	
+end sub

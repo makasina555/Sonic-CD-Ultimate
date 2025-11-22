@@ -1,0 +1,175 @@
+//---------------Sonic CD Block Script---------------//
+//-------Scripted by makasinaaaa & Christian Whitehead--------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.XVelocity
+#alias Object.Value2	:	Object.YVelocity
+#alias Object.Value3	:	Object.GoTimer
+#alias Object.Value4	:	Object.side
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Global SFX
+#alias 22	:	SFX_G_EXPLOSION
+#alias 1	:	GRAVITY_AIR
+
+// Property Values
+#alias 0	:	Block
+#alias 1	:	VARIANT_1_BIG_LEFT
+#alias 2	:	VARIANT_1_BIG_MIDDLE
+#alias 3	:	VARIANT_1_BIG_RIGHT
+
+// from 8 onwards it will be considered debris
+
+
+sub ObjectMain
+	if Player.TimeStop < 1
+	if Object.PropertyValue == 3
+		Object.YPos += Object.YVelocity
+		Object.YVelocity += 0x4000
+		if Object.OutOfBounds == true
+			Object.Type = TypeName[Blank Object]
+		end if
+	end if
+	end if
+end sub
+
+
+sub ObjectPlayerInteraction
+	if Object.PropertyValue == 0
+		PlayerObjectCollision(C_BOX, -64, -8, 64, -8)
+			if HUD.CurrentTimePeriod != 2
+			PlayerObjectCollision(C_TOUCH, -64, -9, 0, -8)
+			if CheckResult == true
+				Object.GoTimer = 1
+                Object.side = 1
+			end if
+			PlayerObjectCollision(C_TOUCH, 0, -9, 64, -8)
+			if CheckResult == true
+				Object.GoTimer = 1
+                Object.side = 2
+			end if
+			end if
+			if Player.TimeStop < 1
+			if Object.GoTimer == 1
+				Object.Timer++
+				if Object.Timer >= 6
+					Object.Type = TypeName[Blank Object]
+					PlaySfx(SFX_G_EXPLOSION, false) 
+					TempValue0  = 3
+					TempValue1  = Object.XPos
+					TempValue1  -= 0x17FCA0
+					TempValue2  = Object.YPos
+					TempValue2  -= 2
+					TempValue1 -= 0x200000
+                    if Object.side == 1
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x20000
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0xFFDC
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x8000
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x4000
+                        Object[TempObjectPos].DrawOrder =  4
+                    end if
+                    if Object.side == 2
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x4000
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x8000
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0xFFDC
+                        Object[TempObjectPos].DrawOrder =  4
+                        TempValue1 += 0x200000
+
+                        CreateTempObject(TypeName[AntlionBricks], TempValue0, TempValue1, TempValue2)
+                        Object[TempObjectPos].YVelocity = 0x20000
+                        Object[TempObjectPos].DrawOrder =  4
+						end if
+					end if
+				end if
+			end if
+		end if
+end sub
+
+
+
+sub ObjectDraw
+	if Object.PropertyValue == 0
+		DrawSprite(0)
+        Object.DrawOrder =  5
+	else
+	end if
+	if Object.PropertyValue == 1
+		DrawSprite(1)
+	else
+	end if
+	if Object.PropertyValue == 2
+		DrawSprite(2)
+	else
+	end if
+	if Object.PropertyValue == 3
+		DrawSprite(3)
+	else
+	end if
+	if Object.PropertyValue == 4
+		DrawSprite(4)
+	else
+	end if
+end sub 
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects2.gif")
+
+	switch HUD.CurrentTimePeriod
+		case 0
+		case 4
+			SpriteFrame(-64, -8, 128, 16, 127, 188)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 188)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 188)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 188)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 188)     	// #0 - Block
+			break
+		case 1
+		case 5
+			SpriteFrame(-64, -8, 128, 16, 127, 205)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 205)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 205)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 205)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 205)     	// #0 - Block
+			break
+		case 2
+			SpriteFrame(-64, -8, 128, 16, 127, 222)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 222)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 222)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 222)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 222)     	// #0 - Block
+			break
+		case 3
+			SpriteFrame(-64, -8, 128, 16, 127, 239)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 239)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 239)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 239)     	// #0 - Block
+			SpriteFrame(-8, -8, 32, 16, 127, 239)     	// #0 - Block
+			break
+	end switch
+	
+end sub
+

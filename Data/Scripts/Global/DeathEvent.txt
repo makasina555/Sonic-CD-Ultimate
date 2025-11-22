@@ -1,0 +1,231 @@
+//----------------Sonic CD Death Event Script-----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value1			:	Object.Text1Pos
+#alias Object.Value2			:	Object.Text2Pos
+
+#alias Object.Value3			:	Object.Timer
+#alias Object.Value5			:	Object.StagePosP
+#alias Object.Value6			:	Object.TimeOver
+
+// HUD alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// States
+#alias 0	:	DEATHEVENT_GAMEOVER
+#alias 1	:	DEATHEVENT_TIMEOVER
+#alias 2	:	DEATHEVENT_FADEOUT
+#alias 3	:	DEATHEVENT_TIMEATTACK
+#alias 4	:	DEATHEVENT_HOLDOVERRESTART
+#alias 5	:	DEATHEVENT_FADEOUTRESTART
+
+// Player Aliases
+#alias 0	:	PLAYER_SONIC
+
+// Game Mode Aliases
+#alias 1	:	MODE_SAVEGAME
+
+// Callback & Engine States
+#alias 8	:	ENGINE_WAIT
+
+// Time Periods
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+
+// Presentation Stages
+#alias 1	:	STAGE_P_TITLE
+#alias 2	:	STAGE_P_TATTACK
+
+
+sub ObjectMain
+	switch Object.State
+	case DEATHEVENT_GAMEOVER
+
+	case DEATHEVENT_TIMEOVER
+
+		TempValue0  = Screen.CenterX
+		TempValue0 -= 40
+		if Object.Text1Pos < TempValue0
+			Object.Text1Pos += 16
+			if Object.Text1Pos > TempValue0
+				Object.Text1Pos = TempValue0
+			end if
+		end if
+		
+		TempValue0 += 80
+		if Object.Text2Pos > TempValue0
+			Object.Text2Pos -= 16
+			if Object.Text2Pos < TempValue0
+				Object.Text2Pos = TempValue0
+			end if
+		end if
+		
+		if Object.Timer < 288
+			Object.Timer += 4
+		else
+
+			if Object.State == DEATHEVENT_GAMEOVER
+				Stage.ActiveList	  = PRESENTATION_STAGE
+				Stage.ListPos		  = STAGE_P_TITLE
+				LampPost.Check		  = 0
+
+				Transporter_Destroyed = false
+				MetalSonic_Destroyed  = false
+				
+				if Options.GameMode == MODE_SAVEGAME
+					ArrayPos1   = Options.SaveSlot
+					ArrayPos1 <<= 3
+					ArrayPos1++
+					if SaveRAM[ArrayPos1] < 3
+						SaveRAM[ArrayPos1] = 3
+					end if
+					
+					WriteSaveRAM()
+				end if
+			end if
+
+			if Object.State == DEATHEVENT_TIMEOVER
+				Rec_Milliseconds	= 0
+				Rec_Seconds			= 0
+				Rec_Minutes			= 0
+			end if
+			LoadStage()
+		end if
+		
+		if Object.Timer > 0
+			Music.Volume -= 2
+			SetScreenFade(0, 0, 0, Object.Timer)
+		else
+			
+			// Looking at index 1? What's that for?
+			
+			if KeyPress[1].ButtonA == true
+				Object.Timer = 0
+			end if
+			
+			if KeyPress[1].ButtonB == true
+				Object.Timer = 0
+			end if
+			
+			if KeyPress[1].ButtonC == true
+				Object.Timer = 0
+			end if
+			
+		end if
+		break
+		
+	case DEATHEVENT_FADEOUT
+		if Object.Timer < 288
+			Music.Volume -= 2
+			Object.Timer += 4
+		else
+			LoadStage()
+		end if
+		//SetScreenFade(0, 0, 0, Object.Timer)
+		break
+		
+	case DEATHEVENT_TIMEATTACK
+		if Object.Timer < 288
+			Music.Volume -= 2
+			Object.Timer += 4
+		else
+			TimeAttack.Result	= 0
+			LampPost.Check		= 0
+			Stage.ActiveList	= PRESENTATION_STAGE
+			Stage.ListPos		= STAGE_P_TATTACK
+			LoadStage()
+		end if
+		
+		SetScreenFade(0, 0, 0, Object.Timer)
+		break
+		
+	end switch
+	
+end sub
+
+
+sub ObjectDraw
+	
+	switch Object.State
+	case DEATHEVENT_GAMEOVER
+#platform: Use_Origins
+		// In Mirror Mode, draw the sprites in reverse so that it'll look correct when mirrored
+		if game.playMode == BOOT_PLAYMODE_MIRRORING
+			Object.Direction = FACING_LEFT
+			DrawSpriteScreenFX(2, FX_FLIP, Object.Text1Pos, 96)
+			DrawSpriteScreenFX(0, FX_FLIP, Object.Text2Pos, 96)
+		else
+			DrawSpriteScreenXY(0, Object.Text1Pos, 96)
+			DrawSpriteScreenXY(2, Object.Text2Pos, 96)
+		end if
+#endplatform
+
+#platform: Use_Standalone
+		DrawSpriteScreenXY(0, Object.Text1Pos, 96)
+		DrawSpriteScreenXY(2, Object.Text2Pos, 96)
+#endplatform
+		break
+		
+	case DEATHEVENT_TIMEOVER
+#platform: Use_Origins
+		// Mirror Mode's gonna flip everything, so let's flip ourselves first!
+		if game.playMode == BOOT_PLAYMODE_MIRRORING
+			Object.Direction = FACING_LEFT
+			DrawSpriteScreenFX(2, FX_FLIP, Object.Text1Pos, 96)
+			DrawSpriteScreenFX(1, FX_FLIP, Object.Text2Pos, 96)
+		else
+			DrawSpriteScreenXY(1, Object.Text1Pos, 96)
+			DrawSpriteScreenXY(2, Object.Text2Pos, 96)
+		end if
+#endplatform
+
+#platform: Use_Standalone
+		DrawSpriteScreenXY(1, Object.Text1Pos, 96)
+		DrawSpriteScreenXY(2, Object.Text2Pos, 96)
+#endplatform
+		break
+		
+	end switch
+	
+end sub
+
+
+sub ObjectStartup
+	
+	if Stage.PlayerListPos == PLAYER_SONIC
+		LoadSpriteSheet("Global/Display.gif")
+	else
+		LoadSpriteSheet("Global/Display_t.gif")
+	end if
+	
+	// 0 - "Game"
+	SpriteFrame(-32, 0, 64, 16, 0, 189)
+	
+	// 1 - "Time"
+	SpriteFrame(-28, 0, 56, 16, 65, 189)
+	
+	// 2 - "Over"
+	SpriteFrame(-32, 0, 64, 16, 122, 189)
+	
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Display.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 143)		// #0 - "Script" Icon
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

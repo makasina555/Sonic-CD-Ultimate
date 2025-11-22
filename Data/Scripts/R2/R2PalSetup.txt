@@ -1,0 +1,217 @@
+//-------------Sonic CD Palette Animation Script--------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Timer
+#alias Object.Value1	:	Object.CurrentPalette
+#alias Object.Value2	:	Object.Pal1
+#alias Object.Value3	:	Object.Pal2
+#alias Object.Value4	:	Object.ExtraTimer
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+
+// HUD Alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Next Period
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+
+
+sub ObjectMain
+	switch HUD.CurrentTimePeriod
+		case TIME_PRESENT
+			if Player.TimeStop < 1
+				Object.Timer++
+			end if
+			if Object.Timer == 6
+				Object.Timer = 0
+				RotatePalette(182, 184, 0)
+			end if
+			break
+		case TIME_PAST
+			break
+		case TIME_GOOD_FUTURE
+			if Player.TimeStop < 1
+				Object.Timer++
+				if Object.ExtraTimer == 0
+					Object.ExtraTimer = 8
+					if Object.Pal1 > 8
+						Object.Pal1 = 0
+						Object.Pal2 = 1
+					else	
+						Object.Pal1 += 1
+						Object.Pal2 += 1
+					end if
+					LoadPalette("R2/C_A.act", 0, 175, Object.Pal1, Object.Pal2)
+				else
+					Object.ExtraTimer--
+				end if
+			end if
+			if Object.Timer == 8
+				Object.Timer = 0
+				RotatePalette(182, 184, 0)
+			end if
+			break
+		case TIME_BAD_FUTURE
+			if Player.TimeStop < 1
+				Object.Timer++
+				if Object.ExtraTimer == 0
+					Object.ExtraTimer = 4
+					if Object.Pal1 > 8
+						Object.Pal1 = 0
+						Object.Pal2 = 1
+					else	
+						Object.Pal1 += 1
+						Object.Pal2 += 1
+					end if
+					LoadPalette("R2/D_A.act", 0, 175, Object.Pal1, Object.Pal2)
+				else
+					Object.ExtraTimer--
+				end if
+			end if
+			if Object.Timer == 8
+				Object.Timer = 0
+				RotatePalette(182, 184, 0)
+			end if
+			break
+	end switch
+end sub
+
+
+sub ObjectStartup
+	switch HUD.CurrentTimePeriod
+		case 0 // Present
+			switch Zone.TimeOfDay 
+				case 0
+					LoadPalette("R2/A_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/A_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/A_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/A_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+			
+		case 1 // Past
+			switch Zone.TimeOfDay 
+				case 0
+					LoadPalette("R2/B_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/B_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/B_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/B_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+		
+		case 2 // GF
+			switch Zone.TimeOfDay 
+				case 0
+					LoadPalette("R2/C_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/C_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/C_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/C_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+		
+		case 3 // BF
+			switch Zone.TimeOfDay
+				case 0
+					LoadPalette("R2/D_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/D_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/D_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/D_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+		
+		case 4 // CP
+			switch Zone.TimeOfDay 
+				case 0
+					LoadPalette("R2/E_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/E_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/E_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/E_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+		
+		case 5 // FP
+			switch Zone.TimeOfDay 
+				case 0
+					LoadPalette("R2/F_M.act", 0, 160, 32, 64)
+					break
+				case 1
+					LoadPalette("R2/F_D.act", 0, 160, 32, 64)
+					break
+				case 2
+					LoadPalette("R2/F_E.act", 0, 160, 32, 64)
+					break
+				case 3
+					LoadPalette("R2/F_N.act", 0, 160, 32, 64)
+					break
+			end switch
+			break
+	end switch
+    if Stage.PlayerListPos == 2
+        LoadPalette("Global_A.act", 0, 128, 0, 16)
+    else
+        LoadPalette("Global_S.act", 0, 128, 0, 16)
+    end if
+	LoadPalette("Rings.act", 0, 156, 0, 3)
+	LoadPalette("Global.act", 0, 128, 0, 16)
+	LoadPalette("R2/Objects.act", 0, 144, 0, 16)
+	Object[19].Type 	= TypeName[PaletteSetup]
+	Object[19].Priority = PRIORITY_ACTIVE
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Display.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 143)		// #0 - "Script" Icon
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

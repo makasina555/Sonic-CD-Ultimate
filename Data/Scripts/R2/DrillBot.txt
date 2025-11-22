@@ -1,0 +1,548 @@
+//-----------------Sonic CD DrillBot Script-------------------//
+//------------------Scripted by makasinaaaa-------------------//
+// Yeah...
+
+// Aliases
+#alias Object.Value0		:	Object.Timer
+#alias Object.Value1		:	Object.DrillTimer
+#alias Object.Value2		:	Object.JumpBlock
+#alias Object.Frame			:	Object.WalkTimer
+#alias Object.Value3		:	Object.XVelocity
+#alias Object.Value4		:	Object.YVelocity
+#alias Object.Value5		:	Object.XOriginPos
+#alias Object.Value6		:	Object.YOriginPos
+#alias Object.Value7		:	Object.Timer2
+
+#alias Object.PropertyValue	:	Object.Quality
+
+
+// States
+#alias 0	:	DRILLBOT_IDLE1
+#alias 1	:	DRILLBOT_JUMP
+#alias 2	:	DRILLBOT_WALKLEFT
+#alias 3	:	DRILLBOT_WALKRIGHT
+#alias 4	:	DRILLBOT_TURN
+#alias 5	:	DRILLBOT_IDLE
+#alias 6	:	DRILLBOT_DOWN
+#alias 7	:	DRILLBOT_IDLE2
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+
+// Badnik Quality / Property Values
+#alias 0	:	GOOD_QUALITY
+#alias 1	:	BAD_QUALITY
+
+// Priority
+#alias 0	:	PRIORITY_BOUNDS
+#alias 1	:	PRIORITY_ACTIVE
+
+sub ObjectMain
+	if Object.Quality == GOOD_QUALITY
+		switch Object.State
+			case DRILLBOT_IDLE1
+				Object.Ypos -= 1317000
+				Object.State = DRILLBOT_IDLE2
+				break
+				
+			case DRILLBOT_IDLE2
+				Object.Ypos += 1317000
+				Object.State = DRILLBOT_IDLE
+				break
+				
+			case DRILLBOT_JUMP
+			if Player.TimeStop < 1
+				Object.YVelocity += 0x2000
+				Object.YPos += Object.YVelocity
+				if Object.YVelocity > 0
+					Object.State = DRILLBOT_DOWN
+					if Player.Xpos < Object.Xpos
+						Object.Direction = FACING_RIGHT
+					else
+						Object.Direction = FACING_LEFT
+					end if
+				end if
+				end if
+				break
+				
+			case DRILLBOT_DOWN
+				if Player.TimeStop < 1
+					ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+					if CheckResult == false
+						Object.YVelocity += 0x1500
+						Object.YPos += Object.YVelocity
+					else
+					if Object.Direction == FACING_RIGHT
+						Object.State = DRILLBOT_WALKLEFT
+					else
+						Object.State = DRILLBOT_WALKRIGHT
+					end if
+					end if
+				end if
+				break
+			
+			case DRILLBOT_WALKLEFT
+			
+				if Player.TimeStop < 1
+					ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+					if CheckResult == false
+						Object.YVelocity += 0x1500
+						Object.YPos += Object.YVelocity
+						Object.JumpBlock = 1
+					else
+						Object.JumpBlock = 0
+					end if
+					Object.Direction = FACING_RIGHT
+					ObjectTileCollision(CSIDE_RWALL, -24, 0, 0)
+					if CheckResult == false
+						Object.XPos -= 0x15000
+						Object.Timer2++
+						if Object.Timer2 == 160
+							Object.Timer2 = 0
+							Object.State = DRILLBOT_TURN
+						end if
+					else
+							Object.Timer2 = 0
+						Object.State = DRILLBOT_TURN
+					end if
+					if Object.JumpBlock == 0
+						ObjectTileGrip(CSIDE_FLOOR, -2, 20, 0)
+						if CheckResult == false
+							Object.State = DRILLBOT_TURN
+						end if
+					end if
+				end if
+				break
+			
+			case DRILLBOT_TURN
+				if Player.TimeStop < 1
+					Object.Timer++
+					if Object.Timer == 16
+					if Object.Direction == FACING_RIGHT
+						Object.Direction = FACING_LEFT
+						Object.State = DRILLBOT_WALKRIGHT
+					else
+						Object.Direction = FACING_RIGHT
+						Object.State = DRILLBOT_WALKLEFT
+					end if
+					Object.Timer = 0
+					end if
+				end if
+				break
+			
+			case DRILLBOT_WALKRIGHT
+			if Player.TimeStop < 1
+				ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+				if CheckResult == false
+					Object.YVelocity += 0x1500
+					Object.YPos += Object.YVelocity
+					Object.JumpBlock = 1
+					else
+						Object.JumpBlock = 0
+				end if
+				Object.Direction = FACING_LEFT
+					ObjectTileCollision(CSIDE_LWALL, 24, 0, 0)
+					if CheckResult == false
+						Object.XPos += 0x15000
+						Object.Timer2++
+						if Object.Timer2 == 160
+							Object.Timer2 = 0
+							Object.State = DRILLBOT_TURN
+						end if
+					else
+						Object.State = DRILLBOT_TURN
+							Object.Timer2 = 0
+					end if
+					if Object.JumpBlock == 0
+						ObjectTileGrip(CSIDE_FLOOR, 2, 20, 0)
+						if CheckResult == false
+							Object.State = DRILLBOT_TURN
+						end if
+					end if
+			end if
+				break
+		end switch
+	else 
+		switch Object.State
+			case DRILLBOT_IDLE1
+				Object.Ypos -= 1317000
+				Object.State = DRILLBOT_IDLE2
+				break
+				
+			case DRILLBOT_IDLE2
+				Object.Ypos += 1317000
+				Object.State = DRILLBOT_IDLE
+				break
+				
+			
+			case DRILLBOT_JUMP
+			if Player.TimeStop < 1
+				Object.YVelocity += 0x2000
+				Object.YPos += Object.YVelocity
+				if Object.YVelocity > 0
+					Object.State = DRILLBOT_DOWN
+					if Player.Xpos < Object.Xpos
+						Object.Direction = FACING_RIGHT
+					else
+						Object.Direction = FACING_LEFT
+					end if
+				end if
+			end if
+				break
+				
+			case DRILLBOT_DOWN
+			if Player.TimeStop < 1
+					ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+					if CheckResult == false
+						Object.YVelocity += 0x1500
+						Object.YPos += Object.YVelocity
+					else
+					if Object.Direction == FACING_RIGHT
+						Object.State = DRILLBOT_WALKLEFT
+					else
+						Object.State = DRILLBOT_WALKRIGHT
+					end if
+					end if
+			end if
+				break
+			
+			case DRILLBOT_WALKLEFT
+			if Player.TimeStop < 1
+					ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+					if CheckResult == false
+						Object.YVelocity += 0x1500
+						Object.YPos += Object.YVelocity
+						Object.JumpBlock = 1
+					else
+						Object.JumpBlock = 0
+					end if
+					Object.Direction = FACING_RIGHT
+					ObjectTileCollision(CSIDE_RWALL, -24, 0, 0)
+					if CheckResult == false
+						Object.XPos -= 0x8000
+						Object.Timer2++
+						if Object.Timer2 == 160
+							Object.Timer2 = 0
+							Object.State = DRILLBOT_TURN
+						end if
+					else
+						Object.State = DRILLBOT_TURN
+					end if
+					if Object.JumpBlock == 0
+						ObjectTileGrip(CSIDE_FLOOR, -2, 20, 0)
+						if CheckResult == false
+							Object.State = DRILLBOT_TURN
+						end if
+					end if
+				end if
+				break
+			
+			case DRILLBOT_TURN
+			if Player.TimeStop < 1
+				Object.Timer++
+				if Object.Timer == 16
+				if Object.Direction == FACING_RIGHT
+					Object.Direction = FACING_LEFT
+					Object.State = DRILLBOT_WALKRIGHT
+				else
+					Object.Direction = FACING_RIGHT
+					Object.State = DRILLBOT_WALKLEFT
+				end if
+				Object.Timer = 0
+				end if
+			end if
+				break
+			
+			case DRILLBOT_WALKRIGHT
+			if Player.TimeStop < 1
+				ObjectTileGrip(CSIDE_FLOOR, 0, 20, 0)
+				if CheckResult == false
+					Object.YVelocity += 0x1500
+					Object.YPos += Object.YVelocity
+					Object.JumpBlock = 1
+					else
+						Object.JumpBlock = 0
+				end if
+				Object.Direction = FACING_LEFT
+					ObjectTileCollision(CSIDE_LWALL, 24, 0, 0)
+					if CheckResult == false
+						Object.XPos += 0x8000
+						Object.Timer2++
+						if Object.Timer2 == 160
+							Object.Timer2 = 0
+							Object.State = DRILLBOT_TURN
+						end if
+					else
+						Object.State = DRILLBOT_TURN
+					end if
+					if Object.JumpBlock == 0
+						ObjectTileGrip(CSIDE_FLOOR, 2, 20, 0)
+						if CheckResult == false
+							Object.State = DRILLBOT_TURN
+						end if
+					end if
+				end if
+				break
+		end switch
+	end if
+	
+	CallFunction(StageSetup_CheckGoodFuture2)	// Check if this should be a flower
+	
+	if Object.OutOfBounds == 1
+			TempValue0 = Object.XPos
+			TempValue1 = Object.YPos
+
+				Object.XPos = Object.XOriginPos
+				Object.YPos = Object.YOriginPos
+				Object.Ypos -= 1317000
+
+				Object.Direction = FACING_RIGHT
+				Object.Timer = 0
+				Object.Frame = 0
+				Object.Priority = PRIORITY_BOUNDS
+
+				Object.State = DRILLBOT_IDLE1
+				CallFunction(StageSetup_CheckGoodFuture2)	// Check if this should be a flower
+				Object.Ypos += 1317000
+	end if
+end sub
+
+
+sub ObjectPlayerInteraction
+		if Object.State == DRILLBOT_IDLE
+			if Player.TimeStop < 1
+				PlayerObjectCollision(C_TOUCH, -128, -148, 0, -20) // Left Detect
+				if CheckResult == true
+					Object.State = DRILLBOT_JUMP
+					if object.Quality ==  GOOD_QUALITY
+						Object.YVelocity = -0x50000
+						Object.XVelocity = -0x8000
+					else
+						Object.YVelocity = -0x30000
+						Object.XVelocity = -0x8000
+					end if
+					PlayStageSfx(0, false)
+				end if
+				PlayerObjectCollision(C_TOUCH, 0, -148, 128, -20)// Right Detect
+				if CheckResult == true
+					Object.State = DRILLBOT_JUMP
+					if object.Quality ==  GOOD_QUALITY
+						Object.YVelocity = -0x50000
+						Object.XVelocity = -0x8000
+					else
+						Object.YVelocity = -0x30000
+						Object.XVelocity = -0x8000
+					end if
+					Object.Direction = FACING_LEFT
+					PlayStageSfx(0, false)
+				end if
+			end if
+				PlayerObjectCollision(C_TOUCH, -12, -20, 12, 20)//Drill Bot
+				if CheckResult == true
+					CallFunction(Player_BadnikBreak2)
+				end if
+		else
+				PlayerObjectCollision(C_TOUCH, -16, -20, 16, 20)
+				if CheckResult == true
+					CallFunction(Player_BadnikBreak2)
+				end if
+		end if
+end sub
+
+
+sub ObjectDraw
+			if Player.TimeStop < 1
+	Object.DrillTimer++
+	end if
+	if Object.Quality == GOOD_QUALITY
+		if Object.DrillTimer <= 4
+			TempValue0 = 0
+		end if
+		if Object.DrillTimer > 4
+			TempValue0 = 1
+		end if
+		if Object.DrillTimer > 8
+			Object.DrillTimer = 0
+		end if
+	end if
+	if Object.Quality == BAD_QUALITY
+		if Object.DrillTimer <= 8
+			TempValue0 = 0
+		end if
+		if Object.DrillTimer > 8
+			TempValue0 = 1
+		end if
+		if Object.DrillTimer > 16
+			Object.DrillTimer = 0
+		end if
+	end if
+	if Object.Quality == GOOD_QUALITY
+		switch Object.State
+			case DRILLBOT_IDLE
+			case DRILLBOT_JUMP
+				DrawSpriteFX(TempValue0, FX_FLIP, Object.XPos, Object.YPos)// Drill
+				DrawSpriteFX(2, FX_FLIP, Object.XPos, Object.YPos)// Drill Bot
+				break
+			
+			case DRILLBOT_WALKLEFT
+			case DRILLBOT_WALKRIGHT
+			case DRILLBOT_TURN
+			case DRILLBOT_DOWN
+				if Object.State == DRILLBOT_TURN
+				else
+					if Player.TimeStop < 1
+						Object.WalkTimer++
+					end if
+				end if
+				TempValue0 = Object.WalkTimer	// Drill
+				TempValue1 = Object.WalkTimer	// Drill Bot
+				TempValue2 = Object.WalkTimer	// Drill Base
+				TempValue0 /= 10	// Drill
+				TempValue1 /= 10	// Drill Bot
+				TempValue2 /= 10	// Drill Base
+				if Object.DrillTimer <= 4
+					TempValue0 += 3		// Drill
+				end if
+				if Object.DrillTimer > 4
+					TempValue0 += 8		// Drill
+				end if
+				TempValue1 += 18	// Drill Bot
+				TempValue2 += 13	// Drill Base
+				if Object.WalkTimer > 39
+					Object.WalkTimer = 0
+					if Object.DrillTimer <= 4
+						TempValue0 = 3		// Drill
+					end if
+					if Object.DrillTimer > 4
+						TempValue0 = 7		// Drill
+					end if
+					TempValue1 = 18		// Drill Bot
+					TempValue2 = 13		// Drill Base
+				end if
+				DrawSpriteFX(TempValue1, FX_FLIP, Object.XPos, Object.YPos)// Drill Bot
+				DrawSpriteFX(TempValue0, FX_FLIP, Object.XPos, Object.YPos) // Drill
+				DrawSpriteFX(TempValue2, FX_FLIP, Object.XPos, Object.YPos)// Drill Base
+			break
+		end switch
+	else // Bad Quality
+		switch Object.State
+			case DRILLBOT_IDLE
+			case DRILLBOT_JUMP
+				TempValue0 += 23
+				DrawSpriteFX(TempValue0, FX_FLIP, Object.XPos, Object.YPos)// Drill
+				DrawSpriteFX(25, FX_FLIP, Object.XPos, Object.YPos)// Drill Bot
+				break
+			
+			case DRILLBOT_WALKLEFT
+			case DRILLBOT_WALKRIGHT
+			case DRILLBOT_TURN
+			case DRILLBOT_DOWN
+				if Object.State == DRILLBOT_TURN
+				else
+					if Player.TimeStop < 1
+						Object.WalkTimer++
+					end if
+				end if
+				TempValue0 = Object.WalkTimer
+				TempValue1 = Object.WalkTimer
+				TempValue2 = Object.WalkTimer
+				TempValue0 /= 10
+				TempValue1 /= 10
+				TempValue2 /= 10
+				if Object.DrillTimer <= 4
+					TempValue0 += 26
+				end if
+				if Object.DrillTimer > 4
+					TempValue0 += 31
+				end if
+				TempValue1 += 41
+				TempValue2 += 36
+				TempValue3 = Object.YPos
+				if Object.WalkTimer > 39
+					Object.WalkTimer = 0
+					if Object.DrillTimer <= 4
+						TempValue0 = 26
+					end if
+					if Object.DrillTimer > 4
+						TempValue0 = 31
+					end if
+					TempValue1 = 41
+					TempValue2 = 36
+				end if
+				DrawSpriteFX(TempValue1, FX_FLIP, Object.XPos, Object.YPos)// Drill Bot
+				DrawSpriteFX(TempValue0, FX_FLIP, Object.XPos, Object.YPos) // Drill
+				DrawSpriteFX(TempValue2, FX_FLIP, Object.XPos, Object.YPos)// Drill Base
+			break
+		end switch
+	end if
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects.gif")
+	Object.XPos-= 2096000
+	// Good Quality
+	SpriteFrame(-8, -36, 16, 16, 1, 34)			// #0 - Drill Frame 1
+	SpriteFrame(-8, -36, 16, 16, 18, 34)			// #1 - Drill Frame 2
+	SpriteFrame(-12, -20, 24, 40, 1, 68)			// #2 - IDLE
+	//Walk
+	SpriteFrame(-22, -7, 16, 16, 35, 34)		// #3 - Drill Frame 1(Walk Frame 1)
+	SpriteFrame(-19, -8, 16, 16, 35, 34)		// #4 - Drill Frame 1(Walk Frame 2)
+	SpriteFrame(-15, -7, 16, 16, 35, 34)		// #5 - Drill Frame 1(Walk Frame 3)
+	SpriteFrame(-19, -8, 16, 16, 35, 34)		// #6 - Drill Frame 1(Walk Frame 4)
+	SpriteFrame(-19, -8, 16, 16, 35, 34)		// #7 - Drill Frame 1(Walk Frame 4Dub)
+	SpriteFrame(-22, -7, 16, 16, 52, 34)		// #8 - Drill Frame 2(Walk Frame 1)
+	SpriteFrame(-19, -8, 16, 16, 52, 34)		// #9 - Drill Frame 2(Walk Frame 2)
+	SpriteFrame(-15, -7, 16, 16, 52, 34)		// #10 - Drill Frame 2(Walk Frame 3)
+	SpriteFrame(-19, -8, 16, 16, 52, 34)		// #11 - Drill Frame 2(Walk Frame 4)
+	SpriteFrame(-19, -8, 16, 16, 52, 34)		// #12 - Drill Frame 2(Walk Frame 4Dub)
+	SpriteFrame(-6, -7, 16, 16, 69, 34)			// #13 - Drill Base(Walk Frame 1)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #14 - Drill Base(Walk Frame 2)
+	SpriteFrame(1, -7, 16, 16, 69, 34)			// #15 - Drill Base(Walk Frame 3)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #16 - Drill Base(Walk Frame 4)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #17 - Drill Base(Walk Frame 4Dub)
+	SpriteFrame(-16, -20, 32, 40, 51, 68)		// #18 - Walk Frame 1
+	SpriteFrame(-16, -20, 32, 40, 84, 68)		// #19 - Walk Frame 2
+	SpriteFrame(-16, -20, 32, 40, 117, 68)		// #20 - Walk Frame 3
+	SpriteFrame(-16, -20, 32, 40, 84, 68)		// #21 - Walk Frame 4
+	SpriteFrame(-16, -20, 32, 40, 84, 68)		// #22 - Walk Frame 4Dub
+	
+	
+	// Bad Quality
+	SpriteFrame(-8, -36, 16, 16, 1, 51)		// #23 - Drill Frame 1
+	SpriteFrame(-8, -36, 16, 16, 18, 51)		// #24 - Drill Frame 2
+	SpriteFrame(-12, -20, 24, 40, 26, 68)		// #25 - IDLE
+	//Walk
+	SpriteFrame(-22, -7, 16, 16, 35, 51)		// #26 - Drill Frame 1(Walk Frame 1)
+	SpriteFrame(-19, -8, 16, 16, 35, 51)		// #27 - Drill Frame 1(Walk Frame 2)
+	SpriteFrame(-15, -7, 16, 16, 35, 51)		// #28 - Drill Frame 1(Walk Frame 3)
+	SpriteFrame(-19, -8, 16, 16, 35, 51)		// #29 - Drill Frame 1(Walk Frame 4)
+	SpriteFrame(-19, -8, 16, 16, 35, 51)		// #30 - Drill Frame 1(Walk Frame 4Dub)
+	SpriteFrame(-22, -7, 16, 16, 52, 51)		// #31 - Drill Frame 2(Walk Frame 1)
+	SpriteFrame(-19, -8, 16, 16, 52, 51)		// #32 - Drill Frame 2(Walk Frame 2)
+	SpriteFrame(-15, -7, 16, 16, 52, 51)		// #33 - Drill Frame 2(Walk Frame 3)
+	SpriteFrame(-19, -8, 16, 16, 52, 51)		// #34 - Drill Frame 2(Walk Frame 4)
+	SpriteFrame(-19, -8, 16, 16, 52, 51)		// #35 - Drill Frame 2(Walk Frame 4Dub)
+	SpriteFrame(-6, -7, 16, 16, 69, 34)			// #36 - Drill Base(Walk Frame 1)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #37 - Drill Base(Walk Frame 2)
+	SpriteFrame(1, -7, 16, 16, 69, 34)			// #38 - Drill Base(Walk Frame 3)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #39 - Drill Base(Walk Frame 4)
+	SpriteFrame(-3, -8, 16, 16, 69, 34)			// #40 - Drill Base(Walk Frame 4Dub)
+	SpriteFrame(-16, -20, 32, 40, 1, 109)		// #41 - Walk Frame 1
+	SpriteFrame(-16, -20, 32, 40, 34, 109)		// #42 - Walk Frame 2
+	SpriteFrame(-16, -20, 32, 40, 67, 109)		// #43 - Walk Frame 3
+	SpriteFrame(-16, -20, 32, 40, 34, 109)		// #44 - Walk Frame 4
+	SpriteFrame(-16, -20, 32, 40, 34, 109)		// #45 - Walk Frame 4Dub
+	
+	// Used to be below LoadSpriteSheet, moved here for consistency
+	ArrayPos0 = 32
+	while ArrayPos0 < 1056
+		if Object[ArrayPos0].Type == TypeName[Drill Bot]
+			Object[ArrayPos0].XOriginPos = Object[ArrayPos0].XPos
+			Object[ArrayPos0].YOriginPos = Object[ArrayPos0].YPos
+		end if
+		ArrayPos0++
+	loop
+end sub

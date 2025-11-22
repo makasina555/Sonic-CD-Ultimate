@@ -1,0 +1,460 @@
+//----------Sonic CD DebugMode / TouchControls Script---------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.Fade
+#alias Object.Value1	:	Object.PauseFade
+#alias Object.Value2	:	Object.PauseXPos
+#alias Object.Value3	:	Object.AButtonXPos
+#alias Object.Value4	:	Object.DPadXPos
+#alias Object.Value6	:	Object.HelperSprite
+#alias Object.Rotation	:	Object.CurrentSelection
+
+// Ink Effects
+#alias 2	:	INK_ALPHA
+
+// Player
+#alias 1	:	PLAYER_TAILS
+
+// Control Mode
+#alias 0	:	CONTROLMODE_NORMAL
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+#alias 4	:	PRIORITY_BOUNDS_DESTROY
+
+// Function declarations
+#function DebugMode_ChangeItem
+
+function DebugMode_ChangeItem
+	switch Object.CurrentSelection
+	case 0
+		Object.HelperSprite = false
+	break
+	case 1
+	case 2
+	case 3
+	case 4
+	case 5
+	case 6
+	case 7
+	case 8
+	case 9
+	case 10
+	case 11
+	case 12
+	case 13
+	case 14
+	case 15
+	case 16
+	case 17
+		Object.Frame		= 39
+		Object.HelperSprite = Object.CurrentSelection
+		break
+	case 18
+	case 19
+	case 20
+	case 21
+	case 22
+	case 23
+	case 24
+	case 25
+	case 26
+	case 28
+	case 29
+	case 30
+	case 31
+	case 32
+	case 34
+		Object.Frame		= Object.CurrentSelection
+		Object.HelperSprite = 0
+		break
+
+	case 35
+		Object.Frame		= 35
+		Object.HelperSprite = 36
+		break
+
+	case 36
+		Object.Frame		= 37
+		Object.HelperSprite = 38
+		break
+	end switch
+end function
+
+
+sub ObjectMain
+// a bit messy, isn't it? blame mobile version for not having debug mode :)
+#platform: Standard
+	TempValue0 = false
+	if KeyDown[1].Left == true
+		Player.XPos -= Player.YVelocity
+		TempValue0 = true
+	end if
+
+	if KeyDown[1].Right == true
+		Player.XPos += Player.YVelocity
+		TempValue0 = true
+	end if
+
+	if KeyDown[1].Up == true
+		Player.YPos -= Player.YVelocity
+		TempValue0 = true
+	end if
+
+	if KeyDown[1].Down == true
+		Player.YPos += Player.YVelocity
+		TempValue0 = true
+	end if
+
+	if TempValue0 == true
+		Player.YVelocity += 0xC00
+		if Player.YVelocity > 0x100000
+			Player.YVelocity = 0x100000
+		end if
+	else
+		Player.YVelocity = 0
+	end if
+#endplatform
+
+	if KeyPress[1].ButtonB == true
+	
+#platform: Standard
+		Object.HelperSprite = 0
+		Object.Type = TypeName[Player Object]
+		// THEY #FIXED HIM!!!
+		if Stage.PlayerListPos == PLAYER_TAILS
+			Object[+1].Type = TypeName[Tails Object]
+		end if
+		Player.Speed	 = 0
+		Player.Rotation  = 0
+		Player.XVelocity = 0
+		Player.YVelocity = 0
+#endplatform
+
+		Player.State = Player_State_Air
+
+#platform: Standard
+		Player.Animation	  = ANI_WALKING
+		Player.AnimationSpeed = 0
+		Player.Frame		  = 0
+
+		Player.ControlMode		 = CONTROLMODE_NORMAL
+		Player.ObjectInteraction = true
+#endplatform
+	else
+		if KeyPress[0].ButtonA == true
+#platform: Standard
+			Object.CurrentSelection++
+#endplatform
+			
+#platform: Standard
+
+			if Object.CurrentSelection > 36
+				Object.CurrentSelection = 0
+			end if
+			CallFunction(DebugMode_ChangeItem)
+#endplatform
+		end if
+
+		if KeyDown[0].ButtonA == true
+			if KeyPress[0].ButtonC == true
+#platform: Standard
+				Object.CurrentSelection--
+#endplatform
+#platform: Standard
+				if Object.CurrentSelection < 0
+					Object.CurrentSelection = 36
+				end if
+				CallFunction(DebugMode_ChangeItem)
+#endplatform
+			end if
+		else
+#platform: Standard
+			if KeyPress[0].ButtonC == true
+				switch Object.CurrentSelection
+				case 0
+					CreateTempObject(TypeName[Ring], 0, Player.XPos, Player.YPos)
+					Object[TempObjectPos].DrawOrder = 4
+					break
+
+				case 1
+				case 2
+				case 3
+				case 4
+				case 5
+				case 6
+				case 7
+				case 8
+				case 9
+				case 10
+				case 11
+				case 12
+				case 13
+				case 14
+				case 15
+				case 16
+				case 17
+					CreateTempObject(TypeName[Monitor], Object.CurrentSelection, Player.XPos, Player.YPos)
+					break
+				case 18
+				case 19
+				case 20
+				case 21
+				case 22
+				case 23
+				case 24
+				case 25
+					TempValue0  = Object.CurrentSelection
+					TempValue0 -= 18
+					CreateTempObject(TypeName[Red Spring], TempValue0, Player.XPos, Player.YPos)
+					break
+				case 26
+				case 27
+				case 28
+				case 29
+				case 30
+				case 31
+				case 32
+				case 33
+					TempValue0  = Object.CurrentSelection
+					TempValue0 -= 26
+					CreateTempObject(TypeName[Yellow Spring], TempValue0, Player.XPos, Player.YPos)
+					break
+					
+				case 34
+					CreateTempObject(TypeName[Lamp Post], 0, Player.XPos, Player.YPos)
+					break
+
+				case 35
+					CreateTempObject(TypeName[Future Post], 0, Player.XPos, Player.YPos)
+					break
+
+				case 36
+					CreateTempObject(TypeName[Past Post], 0, Player.XPos, Player.YPos)
+					break
+				end switch
+
+				Object[TempObjectPos].Priority = PRIORITY_BOUNDS_DESTROY
+			end if
+#endplatform
+		end if
+	end if
+end sub
+
+
+sub ObjectDraw
+	
+#platform: Standard
+	if Object.CurrentSelection == 27 // Idk why this happen...
+		DrawSpriteXY(27, Player.XPos, Player.YPos)
+	else
+		if Object.CurrentSelection == 33
+			DrawSpriteXY(33, Player.XPos, Player.YPos)
+		else
+			if Object.CurrentSelection == 0
+				DrawSpriteXY(0, Player.XPos, Player.YPos)
+			else
+			DrawSpriteXY(Object.Frame, Player.XPos, Player.YPos)
+			end if
+		end if
+	end if
+	if Object.HelperSprite > 0
+		DrawSpriteXY(Object.HelperSprite, Player.XPos, Player.YPos)
+	end if
+#endplatform
+	
+#platform: Mobile
+	if Options.TouchControls == false
+		TempValue0 = -1
+	else
+		if Player.ControlMode == CONTROLMODE_NORMAL
+			TempValue0 = 0
+		end if
+	end if
+	
+	if Player.ControlMode <= 0
+		if Stage.State != STAGE_PAUSED
+			if Object.Fade < 160
+				Object.Fade += 4
+				Object.PauseFade   = Object.Fade
+				Object.PauseFade <<= 1
+			end if
+			
+			Object.Alpha = Object.Fade
+			DrawSpriteScreenFX(0, FX_INK, Object.DPadXPos, 160)
+
+			if Player.Left == true
+				Object.Alpha = 160
+				DrawSpriteScreenFX(7, FX_INK, Object.DPadXPos, 160)
+			else
+				Object.Alpha = Object.Fade
+				DrawSpriteScreenFX(3, FX_INK, Object.DPadXPos, 160)
+			end if
+
+			if Player.Down == true
+				Object.Alpha = 160
+				DrawSpriteScreenFX(6, FX_INK, Object.DPadXPos, 160)
+			else
+				Object.Alpha = Object.Fade
+				DrawSpriteScreenFX(2, FX_INK, Object.DPadXPos, 160)
+			end if
+
+			if Player.Right == true
+				Object.Alpha = 160
+				DrawSpriteScreenFX(8, FX_INK, Object.DPadXPos, 160)
+			else
+				Object.Alpha = Object.Fade
+				DrawSpriteScreenFX(4, FX_INK, Object.DPadXPos, 160)
+			end if
+
+			if Player.Up == true
+				Object.Alpha = 160
+				DrawSpriteScreenFX(5, FX_INK, Object.DPadXPos, 160)
+			else
+				Object.Alpha = Object.Fade
+				DrawSpriteScreenFX(1, FX_INK, Object.DPadXPos, 160)
+			end if
+
+			if Player.JumpHold == true
+				Object.Alpha = 160
+				DrawSpriteScreenFX(10, FX_INK, Object.AButtonXPos, 176)
+			else
+				Object.Alpha = Object.Fade
+				DrawSpriteScreenFX(9, FX_INK, Object.AButtonXPos, 176)
+			end if
+		else
+			Object.Fade = 0
+		end if
+
+		if Object.PauseFade < 256
+			Object.Alpha = Object.PauseFade
+			DrawSpriteScreenFX(11, FX_INK, Object.PauseXPos, 8)
+		else
+			DrawSpriteScreenXY(11, Object.PauseXPos, 8)
+		end if
+	else
+		if Object.Fade > 0
+			Object.Fade		 -= 4
+			Object.PauseFade -= 8
+		end if
+
+		Object.Alpha = Object.Fade
+		if Object.Alpha > 0
+			DrawSpriteScreenFX(0, FX_INK, Object.DPadXPos, 160)
+			DrawSpriteScreenFX(1, FX_INK, Object.DPadXPos, 160)
+			DrawSpriteScreenFX(4, FX_INK, Object.DPadXPos, 160)
+			DrawSpriteScreenFX(2, FX_INK, Object.DPadXPos, 160)
+			DrawSpriteScreenFX(3, FX_INK, Object.DPadXPos, 160)
+			DrawSpriteScreenFX(9, FX_INK, Object.AButtonXPos, 176)
+		end if
+
+		if Object.PauseFade < 0
+			Object.Alpha = 0
+		else
+			Object.Alpha = Object.PauseFade
+		end if
+
+		if Object.PauseFade < 256
+			Object.Alpha = Object.PauseFade
+			DrawSpriteScreenFX(11, FX_INK, Object.PauseXPos, 8)
+		else
+			DrawSpriteScreenXY(11, Object.PauseXPos, 8)
+		end if
+	end if
+#endplatform
+end sub
+
+
+sub ObjectStartup
+
+#platform: Standard
+	LoadSpriteSheet("Global/Items.gif")
+	SpriteFrame(-8, -8, 16, 16, 68, 149)		// #0 - Ring
+	//Monitors
+	SpriteFrame(-8, -10, 16, 16, 1, 68)		// #1  - Ring Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 85)		// #2  - Blue Ring Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 102)	// #3  - Shield Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 119)	// #4  - Goggles Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 119)	// #5  - Invincibility Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 85)	// #6  - Speed Shoes Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 68)	// #7  - Speed InvShoes Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 136)	// #8  - Clock Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 187)		// #9  - Robotnik Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 102)		// #10  - Slow Shoes Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 153)		// #11  - Emerald Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 170)		// #12  - Stone Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 34)		// #13  - S Screen
+	SpriteFrame(-8, -10, 16, 16, 18, 51)		// #14  - H Screen
+	// Extra Life
+		TempValue0 = Stage.PlayerListPos
+		TempValue1 = 16
+		TempValue1 *= TempValue0
+		SpriteFrame(-8, -10, 16, 16, 304, TempValue1)		// #15  - EXTRA Screen
+	// End
+	SpriteFrame(-8, -10, 16, 16, 1, 204)		// #16  - Random Screen
+	SpriteFrame(-8, -10, 16, 16, 1, 136)		// #17  - CheckPoint Screen
+	
+
+	// Springs
+	SpriteFrame(-16, -8, 32, 16, 84, 1)			// #18  - Red Spring facing up
+	SpriteFrame(-8, -16, 16, 32, 117, 1)		// #19 - Red Spring facing right
+	SpriteFrame(-8, -16, 16, 32, 175, 1)		// #20 - Red Spring facing left
+	SpriteFrame(-16, -8, 32, 16, 84, 59)		// #21 - Red Spring facing down
+	SpriteFrame(-16, -16, 32, 32, 84, 117)		// #22 - Red Spring facing diagonal right
+	SpriteFrame(-16, -16, 32, 32, 117, 165)		// #23 - Red Spring facing diagonal left
+	SpriteFrame(-16, -16, 32, 32, 84, 117)		// #24 - Red Spring facing diagonal right 2
+	SpriteFrame(-16, -16, 32, 32, 117, 165)		// #25 - Red Spring facing diagonal left 2
+
+	// Springs
+	SpriteFrame(-16, -8, 32, 16, 84, 183)		// #26 - Yellow Spring facing up
+	SpriteFrame(-8, -16, 16, 32, 215, 116)		// #27 - Yellow Spring facing right
+	SpriteFrame(-8, -16, 16, 32, 232, 116)		// #28 - Yellow Spring facing left
+	SpriteFrame(-16, -8, 32, 16, 184, 239)		// #29 - Yellow Spring facing down
+	SpriteFrame(-16, -16, 32, 32, 183, 165)		// #30 - Yellow Spring facing diagonal right
+	SpriteFrame(-16, -16, 32, 32, 216, 182)		// #31 - Yellow Spring facing diagonal left
+	SpriteFrame(-16, -16, 32, 32, 183, 165)		// #32 - Yellow Spring facing diagonal right 2
+	SpriteFrame(-16, -16, 32, 32, 216, 182)		// #33 - Yellow Spring facing diagonal left 2
+
+	SpriteFrame(-8, -40, 16, 64, 18, 154)	// #34 - Lamp Post Idle
+	SpriteFrame(-8, -24, 16, 48, 35, 204)		// #35 - Time Post Body
+	SpriteFrame(-16, -40, 32, 16, 52, 239)		// #36 - Future Post
+	SpriteFrame(-8, -24, 16, 48, 35, 204)		// #37 - Time Post Body
+	SpriteFrame(-16, -40, 32, 16, 118, 239)		// #38 - Past Post
+	SpriteFrame(-16, -16, 32, 32, 1, 1)		// #39 - Monitor
+#endplatform
+
+#platform: Mobile
+	if Options.AttractMode == false
+		LoadSpriteSheet("Global/DPad.gif")
+
+		Object[25].Type = TypeName[Debug Mode]
+		Object[25].Priority		 = PRIORITY_ACTIVE
+		Object[25].DrawOrder	 = 6
+		Object[25].InkEffect	 = INK_ALPHA
+		Object[25].Fade 		 = 0
+		Object[25].PauseFade	 = 0
+		Object[25].PauseXPos	 = Screen.XSize
+		Object[25].PauseXPos	-= 68
+		Object[25].AButtonXPos	 = Screen.XSize
+
+			Object[25].AButtonXPos  -= 61
+			Object[25].DPadXPos		 = 16
+			Options.DPadX			 = 48
+
+		SpriteFrame(0, 0, 64, 64, 0, 64)		// #0  - D-Pad
+		SpriteFrame(26, 0, 12, 25, 26, 0)		// #1  - Up
+		SpriteFrame(26, 38, 12, 26, 26, 38)		// #2  - Down
+		SpriteFrame(0, 25, 26, 13, 0, 25)		// #3  - Left
+		SpriteFrame(38, 25, 26, 13, 38, 25)		// #4  - Right
+		SpriteFrame(26, 0, 12, 25, 116, 64)		// #5  - Pressed Up
+		SpriteFrame(26, 38, 12, 26, 116, 102)	// #6  - Pressed Down
+		SpriteFrame(0, 25, 26, 13, 89, 101)		// #7  - Pressed Left
+		SpriteFrame(38, 25, 26, 13, 89, 115)	// #8  - Presset Right
+		SpriteFrame(0, 0, 48, 48, 65, 0)		// #9  - A Button
+		SpriteFrame(0, 0, 48, 48, 65, 49)		// #10 - Pressed A Button
+		SpriteFrame(0, 0, 16, 16, 72, 111)		// #11 - Pause
+	end if
+#endplatform
+end sub

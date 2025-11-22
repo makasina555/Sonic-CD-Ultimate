@@ -1,0 +1,457 @@
+//----------------Sonic CD Player Object Script---------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Player.Value0		:	Player.Rings
+#alias Player.Value1		:	Player.AbilityTimer
+#alias Player.Value2		:	Player.RollAnimationSpeed
+#alias Player.Value3		:	Player.XworldVelocity
+#alias Player.Value4		:	Player.YworldVelocity
+#alias Player.Value5		:	player.collisionFlags
+#alias Player.Value6		:	Player.MinRollSpeed
+#alias Player.Value7		:	Player.AnimationReserve
+#alias Player.Value8		:	Player.ScrollDelay
+#alias Player.Value9		:	Player.JumpOffset
+#alias Player.Value10		:	Player.StageRotation
+#alias Player.Value11		:	Player.RotateBlockTimer
+#alias Player.Value12		:	Player.UpDownBlockTimer
+#alias Player.Value13		:	Player.XMoveVelocity
+#alias Player.Value14		:	Player.YMoveVelocity
+#alias Player.Value15		:	Player.RollSpeed
+
+// Flailing states, v4 names explains this much better
+#alias Player.Flailing[0]	:	Player.FloorSensorL
+#alias Player.Flailing[1]	:	Player.FloorSensorC
+#alias Player.Flailing[2]	:	Player.FloorSensorR
+
+// LoseRing Aliases
+#alias Object.Value0		:	Object.XVelocity
+#alias Object.Value1		:	Object.YVelocity
+
+// Warp Star Aliases
+#alias Object[3].Value0		:	WarpStar.Timer
+#alias Object[3].DrawOrder	:	WarpStar.DrawOrder
+
+// Object Score Alias
+#alias Object[26].Value0	:	ObjectScore.BadnikBonus
+
+// Pause Menu Aliases
+#alias Object[9].DrawOrder	:	PauseMenu.DrawOrder
+#alias Object[9].Priority	:	PauseMenu.Priority
+
+// Debug Mode Alias
+#alias Object[25].Value7	:	DebugMode.ButtonA
+
+// Death Event Aliases
+#alias Object.Value1		:	DeathEvent.Text1XPos	// Game or Time
+#alias Object.Value2		:	DeathEvent.Text2XPos	// Over
+#alias Object.Value3		:	DeathEvent.Timer		// Also used for fading
+#alias Object.DrawOrder		:	DeathEvent.DrawOrder
+#alias Object.State			:	DeathEvent.State
+
+// Death Event States
+#alias 0 	:	DEATHEVENT_GAMEOVER
+#alias 1 	:	DEATHEVENT_TIMEOVER
+#alias 2 	:	DEATHEVENT_FADEOUT
+#alias 3 	:	DEATHEVENT_TIMEATTACK
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+#alias 2	:	PRIORITY_ALWAYS
+
+// Gravity
+#alias 0	:	GRAVITY_GROUND
+#alias 1	:	GRAVITY_AIR
+
+// Player List Pos Aliases
+#alias 0	:	PLAYER_SONIC_A
+#alias 1	:	PLAYER_TAILS_A
+#alias 2	:	PLAYER_KNUCKLES_A
+#alias 5	:	PLAYER_AMY_A
+
+// Ink
+#alias 2	:	INK_ALPHA
+
+// Callbacks & Messages
+#alias 2	:	MESSAGE_LOSTFOCUS
+
+// Cameras
+#alias 0	:	CAMERASTYLE_FOLLOW
+#alias 1	:	CAMERASTYLE_EXTENDED
+#alias 2	:	CAMERASTYLE_EXTENDED_OFFSET_L
+#alias 3	:	CAMERASTYLE_EXTENDED_OFFSET_R
+#alias 4	:	CAMERASTYLE_HLOCKED
+
+// Damage Type
+#alias 1	:	DAMAGE_SHIELDED
+#alias 2	:	DAMAGE_HURT
+#alias 3	:	DAMAGE_DEATH
+
+// Collision Modes
+#alias 0	:	CMODE_FLOOR
+#alias 1	:	CMODE_LWALL
+#alias 2	:	CMODE_ROOF
+#alias 3	:	CMODE_RWALL
+
+// Collision Planes
+#alias 0	:	COLLISION_PLANE_A
+
+// Collision Sides
+#alias 0	:	CSIDE_FLOOR
+#alias 1	:	CSIDE_LWALL
+#alias 2	:	CSIDE_RWALL
+#alias 3	:	CSIDE_ROOF
+#alias 4	:	CSIDE_ENTITY
+
+// Entity Collision Effects
+#alias 0	:	ECEFFECT_NONE
+#alias 1	:	ECEFFECT_RESETSTORAGE
+#alias 2	:	ECEFFECT_BOXCOL3
+
+// Control Modes
+#alias -1	:	CONTROLMODE_NONE
+#alias  0	:	CONTROLMODE_NORMAL
+
+// Shield status
+#alias 0	:	NO_SHIELD
+#alias 1	:	ACTIVE_SHIELD
+
+// Global SFX
+#alias 0	:	SFX_G_JUMP
+#alias 3	:	SFX_G_SKIDDING
+#alias 4	:	SFX_G_LOSERINGS
+#alias 5	:	SFX_G_HURT
+#alias 6	:	SFX_G_CHARGE
+#alias 7	:	SFX_G_RELEASE
+#alias 8	:	SFX_G_DESTROY
+#alias 24	:	SFX_G_FLYING
+#alias 25	:	SFX_G_TIRED
+#alias 26	:	SFX_G_OUTTAHERE
+#alias 27	:	SFX_G_SELECT
+#alias 28	:	SFX_G_DROPDASH	// Origins-exclusive SFX start here
+#alias 29	:	SFX_G_HAMMERJUMP
+#alias 30	:	SFX_G_HAMMERDASH
+#alias 31	:	SFX_G_HAMMERHIT
+#alias 32	:	SFX_G_SLIDE
+#alias 33	:	SFX_G_GLIDEDROPLAND
+#alias 34	:	SFX_G_GRAB
+#alias 29	:	SFX_G_WARP_L
+
+// Game Mode Aliases
+#alias 2	:	MODE_TIMEATTACK
+
+// Warp Destination
+#alias 0	:	WARPDEST_NONE
+
+// Mission Functions
+#alias 8	:	RULE_MERCY_BADNIKS
+
+// Engine Callbacks
+#alias 13	:	CALLBACK_PAUSE_REQUESTED
+
+// Tile Info
+#alias 8	:	TILEINFO_ANGLEB
+
+
+#function Player_State_Static
+#function Player_HandleRollAnimSpeed
+#function Player_HandleGroundCollision
+#function Player_HandleAirCollision
+#function Player_State_SS_Roll
+
+function Player_State_Static
+		CheckResult = false
+end function
+
+function Player_HandleRollAnimSpeed
+	if Stage.PlayerListPos == PLAYER_TAILS_A
+		Player.RollAnimationSpeed  = 120
+	else
+		Player.RollAnimationSpeed  = Player.Speed
+		if Player.RollAnimationSpeed < 0
+			FlipSign(Player.RollAnimationSpeed)
+		end if
+		Player.RollAnimationSpeed *= 240
+		Player.RollAnimationSpeed /= 0x60000
+		Player.RollAnimationSpeed += 48
+	end if
+end function
+
+
+function Player_HandleGroundCollision
+	if Player.XworldVelocity > 0
+		GetBit(TempValue0, player.collisionFlags, 2)
+	else
+		GetBit(TempValue0, player.collisionFlags, 3)
+	end if
+
+	if TempValue0 != 0
+		Player.XworldVelocity = 0
+		player.gravity = GRAVITY_GROUND
+	end if
+
+	if Player.YworldVelocity > 0
+		GetBit(TempValue0, player.collisionFlags, 1)
+	else
+		GetBit(TempValue0, player.collisionFlags, 4)
+	end if
+
+	if TempValue0 != 0
+		Player.YworldVelocity = 0
+		player.gravity = GRAVITY_GROUND
+	end if
+    
+	if Player.YworldVelocity > 0
+		GetBit(TempValue1, player.collisionFlags, 1)
+	else
+		GetBit(TempValue1, player.collisionFlags, 4)
+	end if
+
+	if TempValue1 != 0
+		Player.YworldVelocity += 32768
+		player.gravity = GRAVITY_GROUND
+	end if
+    
+        Player.Lives = player.gravity
+end function
+
+
+function Player_HandleAirCollision
+	// Get the nearest rotation quarter
+	TempValue0 = Player.StageRotation
+	TempValue0 >>= 1
+	TempValue0 -= 0xE0
+	TempValue0 &= 0xC0
+	switch TempValue0
+	case 0x00
+		if Player.Speed > 0
+			GetBit(TempValue0, player.collisionFlags, 2)
+		else
+			GetBit(TempValue0, player.collisionFlags, 3)
+		end if
+		break
+
+	case 0x40
+		if Player.Speed > 0
+			GetBit(TempValue0, player.collisionFlags, 1)
+		else
+			GetBit(TempValue0, player.collisionFlags, 4)
+		end if
+		break
+
+	case 0x80
+		if Player.Speed > 0
+			GetBit(TempValue0, player.collisionFlags, 3)
+		else
+			GetBit(TempValue0, player.collisionFlags, 2)
+		end if
+		break
+
+	case 0xC0
+		if Player.Speed > 0
+			GetBit(TempValue0, player.collisionFlags, 4)
+		else
+			GetBit(TempValue0, player.collisionFlags, 1)
+		end if
+		break
+		
+	end switch
+
+	if TempValue0 == true
+		Player.Speed = 0
+	end if
+
+	player.collisionFlags = 0
+end function
+
+
+function Player_State_SS_Roll
+	CallFunction(Player_HandleGroundCollision)
+	if player.gravity == GRAVITY_AIR
+		if Player.RotateBlockTimer != 0
+			Player.RotateBlockTimer--
+		end if
+
+		if Player.UpDownBlockTimer != 0
+			Player.UpDownBlockTimer--
+		end if
+	end if
+
+	Tempvalue2 = Player.StageRotation
+	Tempvalue2 &= 504
+	if player.gravity == GRAVITY_GROUND
+		if KeyPress.ButtonA == true
+			checkResult = true
+		else
+			checkResult = false
+		end if
+	else
+		checkResult = false
+	end if
+
+	if checkResult == true
+		Sin(TempValue0, Tempvalue2)
+		TempValue0 *= player.jumpStrength
+		TempValue0 >>= 9
+
+		Cos(Tempvalue1, Tempvalue2)
+		Tempvalue1 *= player.jumpStrength
+		Tempvalue1 >>= 9
+
+		Player.XworldVelocity = 0
+		Player.XworldVelocity += TempValue0
+		Player.YworldVelocity = 0
+		Player.YworldVelocity -= Tempvalue1
+		PlaySfx(SfxName[Jump], false)
+        player.gravity = GRAVITY_AIR
+	else
+		Sin(TempValue0, Tempvalue2)
+		TempValue0 *= Player.RollSpeed
+		TempValue0 >>= 9
+
+		Cos(Tempvalue1, Tempvalue2)
+		Tempvalue1 *= Player.RollSpeed
+		Tempvalue1 >>= 9
+
+		Player.XworldVelocity -= TempValue0
+		Player.YworldVelocity += Tempvalue1
+	end if
+
+	CallFunction(Player_HandleAirCollision)
+
+	TempValue0 = 0
+	if keydown.left == true
+		Player.Speed -= player.acceleration
+		if Player.Speed < -0x80000
+			Player.Speed = -0x80000
+		end if
+
+		player.direction = FACING_LEFT
+		TempValue0 = true
+	end if
+
+	if keydown.right == true
+		Player.Speed += player.acceleration
+		if Player.Speed > 0x80000
+			Player.Speed = 0x80000
+		end if
+
+		player.direction = FACING_RIGHT
+		TempValue0 = true
+	end if
+
+	if TempValue0 == false
+		if Player.Speed != 0
+			if Player.Speed > 0
+				Player.Speed -= player.acceleration
+				if Player.Speed < 0
+					Player.Speed = 0
+				end if
+			else
+				Player.Speed += player.acceleration
+				if Player.Speed > 0
+					Player.Speed = 0
+				end if
+			end if
+		end if
+	end if
+
+	TempValue0 = Player.StageRotation
+	TempValue0 += 0x40
+	TempValue0 &= 0x180
+
+	Cos(Player.XMoveVelocity, TempValue0)
+	Player.XMoveVelocity *= Player.Speed
+	Player.XMoveVelocity >>= 9
+
+	Sin(Player.YMoveVelocity, TempValue0)
+	Player.YMoveVelocity *= Player.Speed
+	Player.YMoveVelocity >>= 9
+
+	Player.XVelocity = Player.XworldVelocity
+	Player.XVelocity += Player.XMoveVelocity
+	Player.YVelocity = Player.YworldVelocity
+	Player.YVelocity += Player.YMoveVelocity
+	CallFunction(Player_HandleRollAnimSpeed)
+    Player.Rings = Player.StageRotation
+    
+end function
+
+
+sub ObjectMain
+    if Player.Value1 >= 0 //80 - 64! - 56 - 48 - 32
+        Player.Value1 = 0
+        Player.StageRotation++
+    else
+        Player.Value1++
+    end if
+        
+    Screen.CameraStyle = 0
+	Screen.AdjustCameraY	= 0
+	Player.ScreenXPos = Player.XPos
+	Player.ScreenYPos = Player.YPos
+
+	Player.iYPos = Player.Ypos
+	Player.iXPos = Player.Xpos
+		ProcessPlayerControl()
+			CallFunction(Player.State)
+			ProcessAnimation()
+
+			PlayerTileCollision()
+end sub
+
+sub ObjectDraw
+
+	DrawPlayerAnimation()
+end sub
+
+
+sub ObjectStartup
+	ArrayPos0 = 32
+	while ArrayPos0 < 1056
+		if Object[ArrayPos0].Type == TypeName[Player Object]
+            Object[ArrayPos0].Priority = 1
+			switch Stage.PlayerListPos
+			case PLAYER_SONIC_A
+				LoadPalette("Players/Sonic.act", 0, 64, 0, 16)
+				ResetObjectEntity(0, TypeName[Player Object], 0, Object[ArrayPos0].XPos, Object[ArrayPos0].YPos)
+				Player.XPos = Object[ArrayPos0].XPos
+				Player.YPos = Object[ArrayPos0].YPos
+
+				LoadAnimation("Sonic.Ani")
+				BindPlayerToObject(0, 0)
+
+				player.state = Player_State_SS_Roll
+				Player.Animation = ANI_JUMPING
+				Player.Priority = PRIORITY_ACTIVE
+
+				Player.DrawOrder = 4
+				Player.animationSpeed = 48
+				break
+				
+			case 1
+				LoadAnimation("TailsSS.ani")
+				Player.animationSpeed = 120
+				break
+			end switch
+
+		player.XVelocity = 0
+		player.YVelocity = 0
+		player.Speed = 0
+		player.priority = PRIORITY_ACTIVE
+		player.drawOrder = 4
+		player.acceleration = 0xC00
+		player.jumpStrength = 0x68000
+		player.rollSpeed = 0x2A00
+		Player.gravity = GRAVITY_AIR
+		Player.StageRotation = 0
+		player.tileCollisions = false
+		Object[1].Value1 = 0
+		Object[1].Value0 = 0
+			ResetObjectEntity(ArrayPos0, TypeName[Blank Object], 0, 0, 0)
+		end if
+
+		ArrayPos0++
+	loop
+end sub

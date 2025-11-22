@@ -1,0 +1,10 @@
+
+sub ObjectMain
+                if Good_Future_Count == 1
+				    Stage.ListPos	 += 6
+                else
+				    Stage.ListPos	 += 7
+                end if
+                LoadVideo("Ddz")
+			LoadStage()
+end sub

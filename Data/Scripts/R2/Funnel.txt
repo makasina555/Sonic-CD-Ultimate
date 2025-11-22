@@ -1,0 +1,14 @@
+//---------------Sonic CD Block Script---------------//
+//-------Scripted by makasinaaaa & Christian Whitehead--------//
+
+sub ObjectDraw
+	object.DrawOrder = 2
+	DrawSprite(0)
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects3.gif")
+	SpriteFrame(-64, -32, 128, 64, 127, 191)			// #0 - Destoed Block
+end sub
+

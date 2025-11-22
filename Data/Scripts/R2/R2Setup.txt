@@ -1,0 +1,262 @@
+//------------------Sonic CD R2 Setup Script------------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0	:	Object.AngleR
+#alias Object.Value1	:	Object.AngleL
+#alias Object.Value2	:	Object.AniTileTimer
+#alias Object.Value3	:	Object.AniTileTimer2
+#alias Object.Value5	:	Object.SwingAngle
+
+// HUD Alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Time Periods
+#alias 1	:	TIME_PAST
+
+// Gravity
+#alias 1	:	GRAVITY_AIR
+
+// Stage SFX
+#alias 1	:	SFX_S_BUMPER2
+#alias 6	:	SFX_S_MINIBUMPER
+
+// Priority
+#alias 1	:	PRIORITY_ACTIVE
+
+// Tile Info
+#alias 1	:	TILEINFO_DIRECTION
+#alias 6	:	TILEINFO_ANGLEA
+
+// Deformation Layer
+#alias 1	:	DEFORM_FG_WATER
+#alias 2	:	DEFORM_BG
+
+
+
+
+sub ObjectMain
+	if HUD.CurrentTimePeriod == 0
+	
+	if Player.TimeStop < 1
+		Object.AniTileTimer--
+		Object.AniTileTimer2--
+		if Object.AniTileTimer2 < 0
+			Object.AniTileTimer2 = 160
+		end if
+		switch Object.AniTileTimer2
+			case 160
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 115
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 110
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 105
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 100
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 90
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 30
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 5
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+		end switch	
+		end if
+	end if
+	if HUD.CurrentTimePeriod == 3
+	
+	if Player.TimeStop < 1
+		Object.AniTileTimer--
+		Object.AniTileTimer2--
+		if Object.AniTileTimer2 < 0
+			Object.AniTileTimer2 = 160
+		end if
+		switch Object.AniTileTimer2
+			case 160
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 115
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 110
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 105
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 100
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 90
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+			case 30
+				Copy16x16Tile(348, 354)
+				Copy16x16Tile(349, 355)
+				Copy16x16Tile(350, 356)
+				Copy16x16Tile(351, 357)
+				Copy16x16Tile(352, 358)
+				Copy16x16Tile(353, 359)
+			break	
+			case 5
+				Copy16x16Tile(348, 360)
+				Copy16x16Tile(349, 361)
+				Copy16x16Tile(350, 362)
+				Copy16x16Tile(351, 363)
+				Copy16x16Tile(352, 364)
+				Copy16x16Tile(353, 365)
+			break	
+		end switch	
+		end if
+	end if
+	if HUD.CurrentTimePeriod == 1
+	
+	if Player.TimeStop < 1
+		Object.AniTileTimer--
+		Object.AniTileTimer2--
+		if Object.AniTileTimer2 < 0
+			Object.AniTileTimer2 = 40
+		end if
+		switch Object.AniTileTimer2
+			case 40
+				Copy16x16Tile(250, 255)
+				Copy16x16Tile(252, 256)
+			break	
+			case 30
+				Copy16x16Tile(250, 258)
+				Copy16x16Tile(252, 259)
+			break	
+			case 20
+				Copy16x16Tile(250, 261)
+				Copy16x16Tile(252, 262)
+			break	
+			case 10
+				Copy16x16Tile(250, 264)
+				Copy16x16Tile(252, 265)
+			break	
+		end switch	
+		end if
+	end if
+	if Player.TimeStop < 1
+		Object.SwingAngle += 2
+		Object.SwingAngle &= 511
+
+		Sin(Object.AngleR, Object.SwingAngle)
+		Object.AngleR >>= 2
+		Object.AngleR  += 128   
+		Object.Value7 = Object.AngleR
+		
+		Sin(Object.AngleL, Object.SwingAngle)
+		Object.AngleL >>= 2
+		Object.AngleL  += -128   
+		Object.Value6 = Object.AngleL
+	else
+		Object.AngleL  = Object.Value6 
+		Object.AngleR  = Object.Value7 
+	end if
+end sub
+
+
+sub ObjectStartup
+	Object[29].Type = TypeName[R2 Setup]
+	Object[29].Priority = PRIORITY_ACTIVE
+	Object[29].DrawOrder = 0
+
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Display.gif")
+	SpriteFrame(-16, -16, 32, 32, 1, 143)		// #0 - "Script" Icon
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub

@@ -1,0 +1,226 @@
+//-------------Sonic CD Vertical Blocks 5 Script--------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value1			:	Object.YDrawPos
+#alias Object.Value2			:	Object.XOffset
+#alias Object.Value3			:	Object.Angle
+
+// Collision
+#alias 1	:	PLAYER_COL_FLOOR
+#alias 4	:	PLAYER_COL_ROOF
+
+// Gravity
+#alias 0	:	GRAVITY_GROUND
+
+// HUD Alias
+#alias Object[24].PropertyValue	:	HUD.CurrentTimePeriod
+
+// Next Period
+#alias 0	:	TIME_PRESENT
+#alias 1	:	TIME_PAST
+#alias 2	:	TIME_GOOD_FUTURE
+#alias 3	:	TIME_BAD_FUTURE
+
+
+sub ObjectMain
+	if HUD.CurrentTimePeriod == TIME_PRESENT
+		switch object.state
+		case 0
+			Object.XOffSet = 0
+			if object[-1].propertyValue == 1
+				object.state = 1
+				object.priority = 1
+			end if
+			if object[-1].Type == TypeName[GlassHPillar]
+				if object[-1].state == 1
+					object.state = 1
+					object.priority = 1
+				end if
+			end if
+			if object[+1].Type == TypeName[GlassHPillar]
+				if object[+1].state == 1
+					object.state = 1
+					object.priority = 1
+				end if
+			end if
+			if object[+1].Type == TypeName[GlassHPillar]
+			else
+				if object[+1].propertyValue == 1
+					object.state = 1
+					object.priority = 1
+				end if
+			end if
+			break
+		case 1
+			if Player.TimeStop < 1
+			if object.propertyValue == 0
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset -= 0x1F30
+					object.xpos += Object.XOffset 
+				else
+					object.state++
+				end if
+			else
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset += 0x1F30
+					object.xpos += Object.XOffset 
+				else
+					object.state++
+				end if
+			end if
+			end if
+			break
+		case 2
+			break
+		end switch
+	end if
+end sub
+
+
+sub ObjectPlayerInteraction
+	switch HUD.CurrentTimePeriod
+	case TIME_GOOD_FUTURE
+	case TIME_BAD_FUTURE
+		switch object.state
+		case 0
+			Object.XOffSet = 0
+			if object.propertyValue == 0
+				PlayerObjectCollision(C_TOUCH, -128, -128, 128, 128)
+				if CheckResult == true
+					Object.Value4 = 1
+				end if
+			end if
+				if Object.Value4 == 1
+					if object[+1].Type == TypeName[GlassHPillar]
+							object[+1].state = 1
+							object[+1].priority = 1
+					end if
+					if object[-1].Type == TypeName[GlassHPillar]
+							object[-1].state = 1
+							object[-1].priority = 1
+					end if
+							object.state = 1
+							object.priority = 1
+				end if
+			break
+		case 1
+			if object.propertyValue == 0
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset -= 0x1F00
+					object.Xpos += Object.XOffset 
+				else
+					object.state++
+					object.value0 = 0
+				end if
+			else
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset += 0x1F10
+					object.Xpos += Object.XOffset 
+				else
+					object.state++
+					object.value0 = 0
+				end if
+			end if
+			break
+		case 2
+			Object.XOffSet = 0
+			if object.propertyValue == 0
+				PlayerObjectCollision(C_TOUCH, -64, -128, 192, 128)
+				if CheckResult == false
+					Object.Value4 = 2
+				end if
+			end if
+				if Object.Value4 == 2
+					if object[+1].Type == TypeName[GlassHPillar]
+							object[+1].state = 3
+							object[+1].priority = 1
+					end if
+					if object[-1].Type == TypeName[GlassHPillar]
+							object[-1].state = 3
+							object[-1].priority = 1
+					end if
+							object.state = 3
+							object.priority = 1
+				end if
+			break
+		case 3
+			if object.propertyValue == 0
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset -= -0x1F00
+					object.Xpos += Object.XOffset 
+				else
+					object.state = 0
+					object.value0 = 0
+				end if
+			else
+				if object.value0 < 64
+					object.value0 += 2
+					Object.XOffset += -0x1F10
+					object.Xpos += Object.XOffset 
+				else
+					object.state = 0
+					object.value0 = 0
+				end if
+			end if
+			break
+		end switch
+		break
+	end switch
+	PlayerObjectCollision(C_BOX, -32, -32, 32, 32)
+	switch CheckResult
+	case PLAYER_COL_FLOOR
+		if object.state == 1
+			Player.XPos += Object.XOffset
+		end if
+		break
+	case PLAYER_COL_ROOF
+		if Player.Gravity == GRAVITY_GROUND
+#platform: Use_Origins
+			if Object.YOffset > 0
+				CallFunction(Player_Kill)
+			end if
+#endplatform
+#platform: Use_Standalone
+			CallFunction(Player_Kill)
+#endplatform
+		end if
+		break
+	end switch
+end sub
+
+
+sub ObjectDraw
+	if HUD.CurrentTimePeriod == TIME_PRESENT
+		DrawSpriteFX(0, FX_ROTATE, Object.XPos, Object.YPos)
+	end if
+	if HUD.CurrentTimePeriod == TIME_BAD_FUTURE
+		DrawSpriteFX(0, FX_ROTATE, Object.XPos, Object.YPos)
+	end if
+	if HUD.CurrentTimePeriod == TIME_GOOD_FUTURE
+		switch object.propertyValue
+		case 0
+		Object.Rotation = 256
+			Tempvalue0 = Object.XPos
+			Tempvalue0 -= 65535
+			DrawSpriteFX(1, FX_ROTATE, Tempvalue0, Object.YPos)
+			break
+		case 1
+			DrawSpriteFX(1, FX_ROTATE, Object.XPos, Object.YPos)
+			break
+			end switch
+	end if
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("R2/Objects2.gif")
+	SpriteFrame(-32, -32, 64, 64, 118, 92)
+	SpriteFrame(-32, -32, 64, 64, 1, 191)
+end sub

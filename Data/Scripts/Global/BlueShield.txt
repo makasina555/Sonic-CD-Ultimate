@@ -1,0 +1,80 @@
+//----------------Sonic CD Blue Shield Script-----------------//
+//--------Scripted by Christian Whitehead 'The Taxman'--------//
+//-------Unpacked By Rubberduckycooly's Script Unpacker-------//
+
+// Aliases
+#alias Object.Value0		:	Object.Timer
+
+// Player Aliases
+#alias Object[-4].DrawOrder	:	PlayerObject.DrawOrder
+
+
+sub ObjectMain
+	// Match the Player's Draw Order
+	Object.DrawOrder = PlayerObject.DrawOrder
+	
+	// If the Player's dead, then unload
+	
+	if Player.State == Player_State_Death
+	//	Object.Type = TypeName[Blank Object]
+	end if
+	
+	
+	if Player.State == Player_State_Drown
+	//	Object.Type = TypeName[Blank Object]
+	end if
+	
+end sub
+
+
+sub ObjectDraw
+	Object.Timer++
+	
+	if Object.Timer == 2
+		Object.Timer = 0
+		Object.Frame++
+		if Object.Frame > 7
+			Object.Frame = 0
+		end if
+	end if
+	
+	if Warp.Timer == 0
+		if Player.Visible == true
+            Object.Alpha = 96
+			DrawSpriteFX(Object.Frame, FX_INK, Player.XPos, Player.YPos)
+		end if
+	end if
+	
+end sub
+
+
+sub ObjectStartup
+	LoadSpriteSheet("Global/BlueShield.gif")
+	
+	SpriteFrame(-24, -24, 48, 48, 1,   1)
+	SpriteFrame(-24, -24, 48, 48, 50,  1)
+	SpriteFrame(-24, -24, 48, 48, 99,  1)
+	SpriteFrame(-24, -24, 48, 48, 148, 1)
+	SpriteFrame(-24, -24, 48, 48, 1,   50)
+	SpriteFrame(-24, -24, 48, 48, 50,  50)	
+	SpriteFrame(-24, -24, 48, 48, 99,  50)
+	SpriteFrame(-24, -24, 48, 48, 148, 50)	
+	
+end sub
+
+
+// ========================
+// Editor Subs
+// ========================
+
+sub RSDKDraw
+	DrawSprite(0)
+end sub
+
+
+sub RSDKLoad
+	LoadSpriteSheet("Global/Items2.gif")
+	SpriteFrame(-24, -24, 48, 48, 109, 196) // Blue Shield, first frame
+
+	SetVariableAlias(ALIAS_VAR_PROPVAL, "unused")
+end sub
